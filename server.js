@@ -7,10 +7,7 @@ const { DatabaseSync } = require("node:sqlite");
 const ProductContent = require("./js/product-content.js");
 
 const ROOT = __dirname;
-const DATA_DIR = path.resolve(
-  process.env.TECHPARTS_DATA_DIR ||
-  (process.env.VERCEL ? "/tmp/techparts-data" : path.join(ROOT, ".data"))
-);
+const DATA_DIR = path.resolve(process.env.TECHPARTS_DATA_DIR || path.join(ROOT, ".data"));
 const DB_PATH = path.join(DATA_DIR, "techpartsvn.sqlite3");
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_BODY_BYTES = 1024 * 1024;
