@@ -1499,6 +1499,19 @@ const server = http.createServer((request, response) => {
         else fs.createReadStream(filePath).pipe(response);
     });
 });
-module.exports = (req, res) => {
-    server.emit("request", req, res);
-};
+
+const port = Number(process.env.PORT || 8765);
+const host = process.env.HOST || "127.0.0.1";
+server.listen(port, host, () => {
+    console.log("TechPartsVN server listening at http://" + host + ":" + server.address().port);
+    console.log("Database path: " + DB_PATH);
+});
+
+function shutdown() {
+    server.close(() => {
+        db.close();
+        process.exit(0);
+    });
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

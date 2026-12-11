@@ -40,18 +40,24 @@
                 body: hasBody ? (typeof config.body === "string" ? config.body : JSON.stringify(config.body)) : undefined
             });
         } catch (cause) {
-            var unavailable = apiError("Khong ket noi duoc may chu TechPartsVN. Vui long thu lai sau.", 0);
+            var unavailable = apiError(
+                "Không kết nối được máy chủ TechPartsVN. Hãy chạy `npm start` trong thư mục dự án rồi mở http://127.0.0.1:8765.",
+                0
+            );
             unavailable.cause = cause;
             throw unavailable;
         }
         if (!(response.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) {
-            throw apiError("May chu API chua phan hoi. Vui long thu lai sau.", response.status);
+            throw apiError(
+                "Máy chủ API chưa chạy hoặc website đang được mở từ một máy chủ tĩnh. Hãy chạy `npm start` và mở http://127.0.0.1:8765.",
+                response.status
+            );
         }
         var payload;
         try {
             payload = await response.json();
         } catch (cause) {
-            var invalidResponse = apiError("MĂ¡y chá»§ tráº£ vá» dá»¯ liá»‡u khĂ´ng há»£p lá»‡. Vui lĂ²ng khá»Ÿi Ä‘á»™ng láº¡i backend.", response.status);
+            var invalidResponse = apiError("Máy chủ trả về dữ liệu không hợp lệ. Vui lòng khởi động lại backend.", response.status);
             invalidResponse.cause = cause;
             throw invalidResponse;
         }
@@ -141,4 +147,3 @@
         });
     });
 })();
-
