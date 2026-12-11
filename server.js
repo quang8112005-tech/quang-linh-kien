@@ -1,4 +1,4 @@
-const crypto = require("node:crypto");
+﻿const crypto = require("node:crypto");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
@@ -313,7 +313,7 @@ function sessionUser(request) {
 function requireUser(request) {
     const user = sessionUser(request);
     if (!user) fail(401, "Please sign in to continue.");
-    if (user.account_status === "locked") fail(403, "Tài khoản đã bị khóa. Vui lòng liên hệ cửa hàng.");
+    if (user.account_status === "locked") fail(403, "TĂ i khoáº£n Ä‘Ă£ bá»‹ khĂ³a. Vui lĂ²ng liĂªn há»‡ cá»­a hĂ ng.");
     return user;
 }
 
@@ -605,7 +605,7 @@ function updateOrder(order) {
 function updateOrderWithStock(order, previousStatus) {
     db.exec("BEGIN IMMEDIATE");
     try {
-        if (previousStatus !== "Đã hủy" && order.status === "Đã hủy" && order.paymentStatus !== "Đã thanh toán") {
+        if (previousStatus !== "ÄĂ£ há»§y" && order.status === "ÄĂ£ há»§y" && order.paymentStatus !== "ÄĂ£ thanh toĂ¡n") {
             adjustCatalogStock(order.products || [], 1);
         }
         updateOrder(order);
@@ -652,7 +652,7 @@ function eligibleReviewOrders(userId, sku) {
         SELECT orders.id, orders.data_json
         FROM orders
         JOIN order_items ON order_items.order_id = orders.id
-        WHERE orders.user_id = ? AND orders.status = 'Đã giao'
+        WHERE orders.user_id = ? AND orders.status = 'ÄĂ£ giao'
             AND order_items.product_sku_snapshot = ?
         ORDER BY orders.created_at DESC
     `).all(userId, sku);
@@ -715,7 +715,7 @@ function handleApi(request, response, url) {
                 json(response, 200, { eligible: false, reason: "login_required", orders: [] });
                 return;
             }
-            if (user.account_status === "locked") fail(403, "Tài khoản đã bị khóa. Vui lòng liên hệ cửa hàng.");
+            if (user.account_status === "locked") fail(403, "TĂ i khoáº£n Ä‘Ă£ bá»‹ khĂ³a. Vui lĂ²ng liĂªn há»‡ cá»­a hĂ ng.");
             if (user.role !== "user") {
                 json(response, 200, { eligible: false, reason: "customer_account_required", orders: [] });
                 return;
@@ -794,11 +794,11 @@ function handleApi(request, response, url) {
                 const deliveredOrder = db.prepare(`
                     SELECT 1 FROM orders
                     JOIN order_items ON order_items.order_id = orders.id
-                    WHERE orders.id = ? AND orders.user_id = ? AND orders.status = 'Đã giao'
+                    WHERE orders.id = ? AND orders.user_id = ? AND orders.status = 'ÄĂ£ giao'
                         AND order_items.product_sku_snapshot = ?
                 `).get(orderId, user.id, sku);
-                if (!deliveredOrder) fail(403, "Chỉ khách đã nhận sản phẩm trong đơn hàng mới được đánh giá.");
-                fail(409, "Bạn đã đánh giá sản phẩm này trong đơn hàng.");
+                if (!deliveredOrder) fail(403, "Chá»‰ khĂ¡ch Ä‘Ă£ nháº­n sáº£n pháº©m trong Ä‘Æ¡n hĂ ng má»›i Ä‘Æ°á»£c Ä‘Ă¡nh giĂ¡.");
+                fail(409, "Báº¡n Ä‘Ă£ Ä‘Ă¡nh giĂ¡ sáº£n pháº©m nĂ y trong Ä‘Æ¡n hĂ ng.");
             }
             const id = "RV" + crypto.randomBytes(12).toString("hex").toUpperCase();
             const createdAt = Date.now();
@@ -810,7 +810,7 @@ function handleApi(request, response, url) {
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'visible', ?)
                 `).run(id, user.id, sku, sku, product.name, orderId, rating, comment, createdAt);
             } catch (error) {
-                if (isUniqueConstraint(error)) fail(409, "Bạn đã đánh giá sản phẩm này trong đơn hàng.");
+                if (isUniqueConstraint(error)) fail(409, "Báº¡n Ä‘Ă£ Ä‘Ă¡nh giĂ¡ sáº£n pháº©m nĂ y trong Ä‘Æ¡n hĂ ng.");
                 throw error;
             }
             json(response, 201, {
@@ -889,8 +889,8 @@ function handleApi(request, response, url) {
                 const stats = orderStats.get(row.user_id) || { orderCount: 0, totalSpent: 0 };
                 stats.orderCount += 1;
                 const order = parseOrder(row);
-                if (order && order.status !== "Đã hủy" &&
-                    (order.paymentStatus === "Đã thanh toán" || order.status === "Đã giao")) {
+                if (order && order.status !== "ÄĂ£ há»§y" &&
+                    (order.paymentStatus === "ÄĂ£ thanh toĂ¡n" || order.status === "ÄĂ£ giao")) {
                     stats.totalSpent += Math.max(0, Number(order.totalAmount) || 0);
                 }
                 orderStats.set(row.user_id, stats);
@@ -925,8 +925,8 @@ function handleApi(request, response, url) {
                     FROM reviews WHERE user_id = ? ORDER BY created_at DESC
                 `).all(id);
                 const totalSpent = orders.reduce((sum, order) => {
-                    const completed = order.status !== "Đã hủy" &&
-                        (order.paymentStatus === "Đã thanh toán" || order.status === "Đã giao");
+                    const completed = order.status !== "ÄĂ£ há»§y" &&
+                        (order.paymentStatus === "ÄĂ£ thanh toĂ¡n" || order.status === "ÄĂ£ giao");
                     return completed ? sum + Math.max(0, Number(order.totalAmount) || 0) : sum;
                 }, 0);
                 json(response, 200, {
@@ -983,8 +983,8 @@ function handleApi(request, response, url) {
             if (!loginAllowed(request, identifier)) fail(429, "Too many sign-in attempts. Try again later.");
             const user = db.prepare("SELECT * FROM users WHERE email = ? COLLATE NOCASE OR phone = ?")
                 .get(identifier, identifier.replace(/\s/g, ""));
-            if (!user || !verifyPassword(password, user.password_hash)) fail(401, "Email/số điện thoại hoặc mật khẩu không chính xác.");
-            if (user.account_status === "locked") fail(403, "Tài khoản đã bị khóa. Vui lòng liên hệ cửa hàng.");
+            if (!user || !verifyPassword(password, user.password_hash)) fail(401, "Email/sá»‘ Ä‘iá»‡n thoáº¡i hoáº·c máº­t kháº©u khĂ´ng chĂ­nh xĂ¡c.");
+            if (user.account_status === "locked") fail(403, "TĂ i khoáº£n Ä‘Ă£ bá»‹ khĂ³a. Vui lĂ²ng liĂªn há»‡ cá»­a hĂ ng.");
             createSession(request, response, user);
             return;
         }
@@ -1178,8 +1178,8 @@ function handleApi(request, response, url) {
                 const totalAmount = Math.max(0, subtotal + shippingFee - promoAmount);
                 const timestamp = new Date().toISOString();
                 const id = orderId();
-                const initialStatus = "Chờ xác nhận";
-                const paymentStatus = paymentMethod === "Banking" ? "Chờ thanh toán" : "Chờ xác nhận";
+                const initialStatus = "Chá» xĂ¡c nháº­n";
+                const paymentStatus = paymentMethod === "Banking" ? "Chá» thanh toĂ¡n" : "Chá» xĂ¡c nháº­n";
                 order = {
                     id,
                     date: new Date().toLocaleString("vi-VN"),
@@ -1192,16 +1192,16 @@ function handleApi(request, response, url) {
                     address,
                     paymentMethod,
                     paymentStatus,
-                    paymentHistory: [{ status: paymentStatus, date: timestamp, note: "Đơn hàng được ghi nhận; chờ cửa hàng xác nhận" }],
+                    paymentHistory: [{ status: paymentStatus, date: timestamp, note: "ÄÆ¡n hĂ ng Ä‘Æ°á»£c ghi nháº­n; chá» cá»­a hĂ ng xĂ¡c nháº­n" }],
                     shippingMethod: shippingMethod,
                     shippingFee,
-                    total: totalAmount.toLocaleString("vi-VN") + "đ",
+                    total: totalAmount.toLocaleString("vi-VN") + "Ä‘",
                     totalAmount,
                     savings: Math.max(0, originalTotal - subtotal) + promoAmount,
                     promoDiscount,
                     promoCode: promoDiscount ? promoCode : "",
                     status: initialStatus,
-                    statusHistory: [{ status: initialStatus, date: timestamp, note: "Đơn hàng được ghi nhận; chờ cửa hàng xác nhận" }]
+                    statusHistory: [{ status: initialStatus, date: timestamp, note: "ÄÆ¡n hĂ ng Ä‘Æ°á»£c ghi nháº­n; chá» cá»­a hĂ ng xĂ¡c nháº­n" }]
                 };
                 adjustCatalogStock(selected, -1);
                 db.prepare("INSERT INTO orders (id, user_id, data_json, status, payment_status, created_at) VALUES (?, ?, ?, ?, ?, ?)")
@@ -1256,29 +1256,29 @@ function handleApi(request, response, url) {
             }
             if (method === "POST" && action === "cancel") {
                 if (user.role !== "user") fail(403, "Only the order owner can request cancellation.");
-                if (!["Chờ xác nhận", "Đang xử lý"].includes(order.status) || order.paymentStatus === "Đã thanh toán") {
+                if (!["Chá» xĂ¡c nháº­n", "Äang xá»­ lĂ½"].includes(order.status) || order.paymentStatus === "ÄĂ£ thanh toĂ¡n") {
                     fail(409, "This order can no longer be cancelled.");
                 }
                 const body = await readBody(request);
                 const reason = String(body.reason || "").trim().slice(0, 500);
                 if (!reason) fail(400, "A cancellation reason is required.");
                 const previousStatus = order.status;
-                order.status = "Đã hủy";
-                order.paymentStatus = "Đã hủy";
+                order.status = "ÄĂ£ há»§y";
+                order.paymentStatus = "ÄĂ£ há»§y";
                 order.cancelReason = reason;
-                order.statusHistory.push({ status: "Đã hủy", date: new Date().toLocaleString("vi-VN"), note: reason });
-                order.paymentHistory.push({ status: "Đã hủy", date: new Date().toLocaleString("vi-VN"), note: reason });
+                order.statusHistory.push({ status: "ÄĂ£ há»§y", date: new Date().toLocaleString("vi-VN"), note: reason });
+                order.paymentHistory.push({ status: "ÄĂ£ há»§y", date: new Date().toLocaleString("vi-VN"), note: reason });
                 updateOrderWithStock(order, previousStatus);
                 json(response, 200, { order });
                 return;
             }
             if (method === "POST" && action === "payment-notice") {
                 if (user.role !== "user") fail(403, "Only the order owner can report payment.");
-                if (order.paymentMethod !== "Banking" || order.paymentStatus !== "Chờ thanh toán" || order.status === "Đã hủy") {
+                if (order.paymentMethod !== "Banking" || order.paymentStatus !== "Chá» thanh toĂ¡n" || order.status === "ÄĂ£ há»§y") {
                     fail(409, "This order is not awaiting a payment report.");
                 }
-                order.paymentStatus = "Chờ xác nhận";
-                order.paymentHistory.push({ status: "Chờ xác nhận", date: new Date().toLocaleString("vi-VN"), note: "Khách hàng báo đã thanh toán; cần Admin đối soát" });
+                order.paymentStatus = "Chá» xĂ¡c nháº­n";
+                order.paymentHistory.push({ status: "Chá» xĂ¡c nháº­n", date: new Date().toLocaleString("vi-VN"), note: "KhĂ¡ch hĂ ng bĂ¡o Ä‘Ă£ thanh toĂ¡n; cáº§n Admin Ä‘á»‘i soĂ¡t" });
                 updateOrder(order);
                 json(response, 200, { order });
                 return;
@@ -1304,10 +1304,10 @@ function handleApi(request, response, url) {
             if (!row) fail(404, "Order not found.");
             if (method === "DELETE") {
                 const order = JSON.parse(row.data_json);
-                if (order.paymentStatus === "Đã thanh toán") fail(409, "Paid orders cannot be deleted.");
+                if (order.paymentStatus === "ÄĂ£ thanh toĂ¡n") fail(409, "Paid orders cannot be deleted.");
                 db.exec("BEGIN IMMEDIATE");
                 try {
-                    if (order.status !== "Đã hủy") adjustCatalogStock(order.products || [], 1);
+                    if (order.status !== "ÄĂ£ há»§y") adjustCatalogStock(order.products || [], 1);
                     db.prepare("DELETE FROM orders WHERE id = ?").run(id);
                     db.exec("COMMIT");
                 } catch (error) {
@@ -1323,32 +1323,32 @@ function handleApi(request, response, url) {
                 const previousStatus = order.status;
                 const timestamp = new Date().toLocaleString("vi-VN");
                 if (body.action === "confirm-payment") {
-                    if (order.paymentStatus === "Đã thanh toán" || order.paymentStatus === "Đã hủy" || order.status === "Đã hủy" ||
-                        (order.paymentMethod === "Banking" && order.paymentStatus !== "Chờ xác nhận")) {
+                    if (order.paymentStatus === "ÄĂ£ thanh toĂ¡n" || order.paymentStatus === "ÄĂ£ há»§y" || order.status === "ÄĂ£ há»§y" ||
+                        (order.paymentMethod === "Banking" && order.paymentStatus !== "Chá» xĂ¡c nháº­n")) {
                         fail(409, "This payment cannot be confirmed.");
                     }
-                    order.paymentStatus = "Đã thanh toán";
+                    order.paymentStatus = "ÄĂ£ thanh toĂ¡n";
                     order.paidAt = new Date().toISOString();
-                    order.paymentHistory.push({ status: "Đã thanh toán", date: timestamp, note: "Admin đã đối soát và xác nhận" });
+                    order.paymentHistory.push({ status: "ÄĂ£ thanh toĂ¡n", date: timestamp, note: "Admin Ä‘Ă£ Ä‘á»‘i soĂ¡t vĂ  xĂ¡c nháº­n" });
                 } else if (body.action === "reject-payment") {
-                    if (order.paymentStatus === "Đã thanh toán" || order.paymentStatus === "Đã hủy" || order.status === "Đã hủy") {
+                    if (order.paymentStatus === "ÄĂ£ thanh toĂ¡n" || order.paymentStatus === "ÄĂ£ há»§y" || order.status === "ÄĂ£ há»§y") {
                         fail(409, "This payment cannot be rejected.");
                     }
-                    order.paymentStatus = "Đã hủy";
-                    order.status = "Đã hủy";
-                    order.cancelReason = "Yêu cầu thanh toán bị từ chối bởi quản trị viên";
-                    order.paymentHistory.push({ status: "Đã hủy", date: timestamp, note: order.cancelReason });
-                    order.statusHistory.push({ status: "Đã hủy", date: timestamp, note: order.cancelReason });
+                    order.paymentStatus = "ÄĂ£ há»§y";
+                    order.status = "ÄĂ£ há»§y";
+                    order.cancelReason = "YĂªu cáº§u thanh toĂ¡n bá»‹ tá»« chá»‘i bá»Ÿi quáº£n trá»‹ viĂªn";
+                    order.paymentHistory.push({ status: "ÄĂ£ há»§y", date: timestamp, note: order.cancelReason });
+                    order.statusHistory.push({ status: "ÄĂ£ há»§y", date: timestamp, note: order.cancelReason });
                 } else if (body.action === "set-status") {
-                    const allowed = ["Chờ xác nhận", "Đã xác nhận", "Đang chuẩn bị hàng", "Đang giao", "Đã giao", "Đã hủy", "Đang xử lý"];
+                    const allowed = ["Chá» xĂ¡c nháº­n", "ÄĂ£ xĂ¡c nháº­n", "Äang chuáº©n bá»‹ hĂ ng", "Äang giao", "ÄĂ£ giao", "ÄĂ£ há»§y", "Äang xá»­ lĂ½"];
                     if (!allowed.includes(body.status)) fail(400, "Invalid order status.");
-                    if (order.paymentStatus === "Đã thanh toán" && body.status === "Đã hủy") fail(409, "Paid orders require a separate refund workflow.");
-                    if (order.status === "Đã hủy" && body.status !== "Đã hủy") fail(409, "Cancelled orders cannot be reopened.");
+                    if (order.paymentStatus === "ÄĂ£ thanh toĂ¡n" && body.status === "ÄĂ£ há»§y") fail(409, "Paid orders require a separate refund workflow.");
+                    if (order.status === "ÄĂ£ há»§y" && body.status !== "ÄĂ£ há»§y") fail(409, "Cancelled orders cannot be reopened.");
                     order.status = body.status;
-                    order.statusHistory.push({ status: body.status, date: timestamp, note: "Cập nhật bởi quản trị viên" });
-                    if (body.status === "Đã hủy" && order.paymentStatus !== "Đã thanh toán") {
-                        order.paymentStatus = "Đã hủy";
-                        order.paymentHistory.push({ status: "Đã hủy", date: timestamp, note: "Đơn hàng bị quản trị viên hủy" });
+                    order.statusHistory.push({ status: body.status, date: timestamp, note: "Cáº­p nháº­t bá»Ÿi quáº£n trá»‹ viĂªn" });
+                    if (body.status === "ÄĂ£ há»§y" && order.paymentStatus !== "ÄĂ£ thanh toĂ¡n") {
+                        order.paymentStatus = "ÄĂ£ há»§y";
+                        order.paymentHistory.push({ status: "ÄĂ£ há»§y", date: timestamp, note: "ÄÆ¡n hĂ ng bá»‹ quáº£n trá»‹ viĂªn há»§y" });
                     }
                 } else {
                     fail(400, "Unknown order action.");
@@ -1366,7 +1366,7 @@ function handleApi(request, response, url) {
                 try { return JSON.parse(row.data_json); }
                 catch { return null; }
             }).filter(Boolean);
-            const paid = orders.filter(order => order.paymentStatus === "Đã thanh toán" && order.status !== "Đã hủy");
+            const paid = orders.filter(order => order.paymentStatus === "ÄĂ£ thanh toĂ¡n" && order.status !== "ÄĂ£ há»§y");
             const today = new Date();
             const sameDay = value => {
                 const date = new Date(value || "");
@@ -1405,7 +1405,7 @@ const MIME_TYPES = {
     ".js": "text/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
     ".png": "image/png",
-    ".svg": "image/svg+xml",
+    ".jpg": "image/svg+xml",
     ".webp": "image/webp"
 };
 
@@ -1515,3 +1515,4 @@ function shutdown() {
 }
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+

@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     var STORAGE_KEY = "products";
     var LEGACY_KEY = "adminProducts";
     var SEEDED_KEY = "techpartsCatalogSeededV1";
@@ -13,7 +13,7 @@
             originalPrice: 16500000,
             salePrice: 4990000,
             stock: 18,
-            desc: "Bộ xử lý Intel Core i5-14400F thế hệ 14 với 10 nhân (6 P-core + 4 E-core), 16 luồng, xung tối đa 4.7GHz. Phù hợp chơi game và làm việc đa nhiệm; cần card đồ họa rời."
+            desc: "Bá»™ xá»­ lĂ½ Intel Core i5-14400F tháº¿ há»‡ 14 vá»›i 10 nhĂ¢n (6 P-core + 4 E-core), 16 luá»“ng, xung tá»‘i Ä‘a 4.7GHz. PhĂ¹ há»£p chÆ¡i game vĂ  lĂ m viá»‡c Ä‘a nhiá»‡m; cáº§n card Ä‘á»“ há»a rá»i."
         },
         {
             sku: "GPU-RTX4060-8G",
@@ -24,7 +24,7 @@
             originalPrice: 25900000,
             salePrice: 8990000,
             stock: 9,
-            desc: "Card đồ họa GeForce RTX 4060 8GB GDDR6, hỗ trợ Ray Tracing và DLSS 3. Phù hợp chơi game Full HD, dựng hình và tăng tốc ứng dụng sáng tạo."
+            desc: "Card Ä‘á»“ há»a GeForce RTX 4060 8GB GDDR6, há»— trá»£ Ray Tracing vĂ  DLSS 3. PhĂ¹ há»£p chÆ¡i game Full HD, dá»±ng hĂ¬nh vĂ  tÄƒng tá»‘c á»©ng dá»¥ng sĂ¡ng táº¡o."
         },
         {
             sku: "RAM-KINGSTON-DDR5-16",
@@ -35,7 +35,7 @@
             originalPrice: 3180000,
             salePrice: 1590000,
             stock: 32,
-            desc: "Một thanh RAM Kingston DDR5 dung lượng 16GB, tốc độ 5600MT/s. Thiết kế tản nhiệt thấp, phù hợp nâng cấp máy tính hỗ trợ DDR5."
+            desc: "Má»™t thanh RAM Kingston DDR5 dung lÆ°á»£ng 16GB, tá»‘c Ä‘á»™ 5600MT/s. Thiáº¿t káº¿ táº£n nhiá»‡t tháº¥p, phĂ¹ há»£p nĂ¢ng cáº¥p mĂ¡y tĂ­nh há»— trá»£ DDR5."
         },
         {
             sku: "SSD-SAMSUNG-NVME-1T",
@@ -46,29 +46,29 @@
             originalPrice: 4725000,
             salePrice: 1890000,
             stock: 21,
-            desc: "Ổ cứng SSD NVMe M.2 PCIe dung lượng 1TB, khởi động hệ điều hành và tải ứng dụng nhanh. Tương thích mainboard có khe M.2 phù hợp."
+            desc: "á»” cá»©ng SSD NVMe M.2 PCIe dung lÆ°á»£ng 1TB, khá»Ÿi Ä‘á»™ng há»‡ Ä‘iá»u hĂ nh vĂ  táº£i á»©ng dá»¥ng nhanh. TÆ°Æ¡ng thĂ­ch mainboard cĂ³ khe M.2 phĂ¹ há»£p."
         },
         {
             sku: "MOUSE-LOGI-G502H",
-            name: "Chuột Gaming Logitech G502 Hero",
+            name: "Chuá»™t Gaming Logitech G502 Hero",
             category: "mouse",
             brand: "Logitech",
             img: "assets/images/products/MOUSE-LOGI-G502H.jpg",
             originalPrice: 1490000,
             salePrice: 990000,
             stock: 15,
-            desc: "Chuột chơi game Logitech G502 HERO có cảm biến quang học độ phân giải cao, nút lập trình và trọng lượng tùy chỉnh."
+            desc: "Chuá»™t chÆ¡i game Logitech G502 HERO cĂ³ cáº£m biáº¿n quang há»c Ä‘á»™ phĂ¢n giáº£i cao, nĂºt láº­p trĂ¬nh vĂ  trá»ng lÆ°á»£ng tĂ¹y chá»‰nh."
         },
         {
             sku: "KB-ASUS-ROG-SCOPE",
-            name: "Bàn Phím Cơ ASUS ROG Strix Scope",
+            name: "BĂ n PhĂ­m CÆ¡ ASUS ROG Strix Scope",
             category: "keyboard",
             brand: "ASUS",
             img: "assets/images/products/KB-ASUS-ROG-SCOPE.jpg",
             originalPrice: 2990000,
             salePrice: 2190000,
             stock: 11,
-            desc: "Bàn phím cơ ASUS ROG Strix Scope với bố cục gaming, phím Ctrl rộng và đèn nền RGB. Kết nối USB có dây."
+            desc: "BĂ n phĂ­m cÆ¡ ASUS ROG Strix Scope vá»›i bá»‘ cá»¥c gaming, phĂ­m Ctrl rá»™ng vĂ  Ä‘Ă¨n ná»n RGB. Káº¿t ná»‘i USB cĂ³ dĂ¢y."
         },
         {
             sku: "HEADSET-HYPERX-CLOUD2",
@@ -79,18 +79,18 @@
             originalPrice: 1990000,
             salePrice: 1490000,
             stock: 8,
-            desc: "Tai nghe gaming chụp tai có micro tháo rời, đệm tai êm và âm thanh vòm ảo. Phù hợp chơi game, họp trực tuyến và giải trí."
+            desc: "Tai nghe gaming chá»¥p tai cĂ³ micro thĂ¡o rá»i, Ä‘á»‡m tai Ăªm vĂ  Ă¢m thanh vĂ²m áº£o. PhĂ¹ há»£p chÆ¡i game, há»p trá»±c tuyáº¿n vĂ  giáº£i trĂ­."
         },
         {
             sku: "COOLER-CORSAIR-H100I",
-            name: "Tản Nhiệt Nước Corsair H100i RGB",
+            name: "Táº£n Nhiá»‡t NÆ°á»›c Corsair H100i RGB",
             category: "cooler",
             brand: "Corsair",
             img: "assets/images/products/COOLER-CORSAIR-H100I.jpg",
             originalPrice: 3290000,
             salePrice: 2490000,
             stock: 6,
-            desc: "Bộ tản nhiệt nước AIO radiator 240mm, hai quạt làm mát và đèn RGB. Kiểm tra khả năng tương thích socket CPU và không gian case trước khi lắp."
+            desc: "Bá»™ táº£n nhiá»‡t nÆ°á»›c AIO radiator 240mm, hai quáº¡t lĂ m mĂ¡t vĂ  Ä‘Ă¨n RGB. Kiá»ƒm tra kháº£ nÄƒng tÆ°Æ¡ng thĂ­ch socket CPU vĂ  khĂ´ng gian case trÆ°á»›c khi láº¯p."
         }
     ];
 
@@ -104,7 +104,7 @@
             originalPrice: 4990000,
             salePrice: 4390000,
             stock: 14,
-            desc: "CPU AMD Ryzen 5 7600 kiến trúc Zen 4, 6 nhân 12 luồng, xung tối đa 5.1GHz và socket AM5. Có đồ họa tích hợp cơ bản; phù hợp cấu hình gaming và làm việc."
+            desc: "CPU AMD Ryzen 5 7600 kiáº¿n trĂºc Zen 4, 6 nhĂ¢n 12 luá»“ng, xung tá»‘i Ä‘a 5.1GHz vĂ  socket AM5. CĂ³ Ä‘á»“ há»a tĂ­ch há»£p cÆ¡ báº£n; phĂ¹ há»£p cáº¥u hĂ¬nh gaming vĂ  lĂ m viá»‡c."
         },
         {
             sku: "CPU-INTEL-I7-14700KF",
@@ -115,7 +115,7 @@
             originalPrice: 10990000,
             salePrice: 10290000,
             stock: 7,
-            desc: "CPU Intel Core i7-14700KF thế hệ 14 gồm 20 nhân, 28 luồng và xung tối đa 5.6GHz. Phiên bản KF không có đồ họa tích hợp, cần GPU rời và tản nhiệt phù hợp."
+            desc: "CPU Intel Core i7-14700KF tháº¿ há»‡ 14 gá»“m 20 nhĂ¢n, 28 luá»“ng vĂ  xung tá»‘i Ä‘a 5.6GHz. PhiĂªn báº£n KF khĂ´ng cĂ³ Ä‘á»“ há»a tĂ­ch há»£p, cáº§n GPU rá»i vĂ  táº£n nhiá»‡t phĂ¹ há»£p."
         },
         {
             sku: "GPU-RTX4070S-12G",
@@ -126,7 +126,7 @@
             originalPrice: 18990000,
             salePrice: 17990000,
             stock: 5,
-            desc: "Card đồ họa GeForce RTX 4070 SUPER 12GB GDDR6X, hỗ trợ Ray Tracing và DLSS 3. Lựa chọn cho chơi game độ phân giải cao và xử lý đồ họa."
+            desc: "Card Ä‘á»“ há»a GeForce RTX 4070 SUPER 12GB GDDR6X, há»— trá»£ Ray Tracing vĂ  DLSS 3. Lá»±a chá»n cho chÆ¡i game Ä‘á»™ phĂ¢n giáº£i cao vĂ  xá»­ lĂ½ Ä‘á»“ há»a."
         },
         {
             sku: "GPU-SAPPHIRE-RX7800XT-16G",
@@ -137,7 +137,7 @@
             originalPrice: 15990000,
             salePrice: 14990000,
             stock: 4,
-            desc: "Card đồ họa AMD Radeon RX 7800 XT với 16GB GDDR6, phù hợp chơi game 1440p và xử lý nội dung. Cần kiểm tra công suất nguồn và kích thước card."
+            desc: "Card Ä‘á»“ há»a AMD Radeon RX 7800 XT vá»›i 16GB GDDR6, phĂ¹ há»£p chÆ¡i game 1440p vĂ  xá»­ lĂ½ ná»™i dung. Cáº§n kiá»ƒm tra cĂ´ng suáº¥t nguá»“n vĂ  kĂ­ch thÆ°á»›c card."
         },
         {
             sku: "GPU-ASUS-RTX4060TI-8G",
@@ -148,7 +148,7 @@
             originalPrice: 13990000,
             salePrice: 12990000,
             stock: 6,
-            desc: "Card ASUS Dual GeForce RTX 4060 Ti 8GB GDDR6 với thiết kế hai quạt, hỗ trợ Ray Tracing và DLSS. Phù hợp máy chơi game nhỏ gọn."
+            desc: "Card ASUS Dual GeForce RTX 4060 Ti 8GB GDDR6 vá»›i thiáº¿t káº¿ hai quáº¡t, há»— trá»£ Ray Tracing vĂ  DLSS. PhĂ¹ há»£p mĂ¡y chÆ¡i game nhá» gá»n."
         },
         {
             sku: "RAM-KINGSTON-FURY-DDR5-32",
@@ -159,7 +159,7 @@
             originalPrice: 3290000,
             salePrice: 2990000,
             stock: 12,
-            desc: "Bộ nhớ Kingston Fury Beast DDR5 tổng dung lượng 32GB (2x16GB), tốc độ 6000MT/s. Kiểm tra hỗ trợ XMP/EXPO và khe RAM của mainboard."
+            desc: "Bá»™ nhá»› Kingston Fury Beast DDR5 tá»•ng dung lÆ°á»£ng 32GB (2x16GB), tá»‘c Ä‘á»™ 6000MT/s. Kiá»ƒm tra há»— trá»£ XMP/EXPO vĂ  khe RAM cá»§a mainboard."
         },
         {
             sku: "RAM-CORSAIR-VENGEANCE-DDR5-32",
@@ -170,7 +170,7 @@
             originalPrice: 3490000,
             salePrice: 3190000,
             stock: 10,
-            desc: "Kit Corsair Vengeance DDR5 32GB gồm hai thanh 16GB, tốc độ 6000MT/s, tản nhiệt nhôm. Dùng cho nền tảng tương thích bộ nhớ DDR5."
+            desc: "Kit Corsair Vengeance DDR5 32GB gá»“m hai thanh 16GB, tá»‘c Ä‘á»™ 6000MT/s, táº£n nhiá»‡t nhĂ´m. DĂ¹ng cho ná»n táº£ng tÆ°Æ¡ng thĂ­ch bá»™ nhá»› DDR5."
         },
         {
             sku: "SSD-SAMSUNG-990EVO-1T",
@@ -181,7 +181,7 @@
             originalPrice: 2790000,
             salePrice: 2490000,
             stock: 13,
-            desc: "SSD Samsung 990 EVO Plus M.2 dung lượng 1TB, giao tiếp NVMe, phù hợp nâng cấp hệ điều hành, ứng dụng và thư viện game."
+            desc: "SSD Samsung 990 EVO Plus M.2 dung lÆ°á»£ng 1TB, giao tiáº¿p NVMe, phĂ¹ há»£p nĂ¢ng cáº¥p há»‡ Ä‘iá»u hĂ nh, á»©ng dá»¥ng vĂ  thÆ° viá»‡n game."
         },
         {
             sku: "SSD-WD-BLACK-SN850X-2T",
@@ -192,7 +192,7 @@
             originalPrice: 4990000,
             salePrice: 4590000,
             stock: 7,
-            desc: "SSD hiệu năng cao WD Black SN850X dung lượng 2TB, chuẩn M.2 NVMe PCIe 4.0, dành cho game và khối lượng công việc cần tốc độ truy xuất cao."
+            desc: "SSD hiá»‡u nÄƒng cao WD Black SN850X dung lÆ°á»£ng 2TB, chuáº©n M.2 NVMe PCIe 4.0, dĂ nh cho game vĂ  khá»‘i lÆ°á»£ng cĂ´ng viá»‡c cáº§n tá»‘c Ä‘á»™ truy xuáº¥t cao."
         },
         {
             sku: "MB-ASUS-TUF-B650-PLUS-WIFI",
@@ -203,7 +203,7 @@
             originalPrice: 5990000,
             salePrice: 5590000,
             stock: 5,
-            desc: "Mainboard ATX chipset B650, socket AM5, hỗ trợ CPU Ryzen 7000/8000/9000 tương thích, RAM DDR5, Wi-Fi và nhiều khe M.2."
+            desc: "Mainboard ATX chipset B650, socket AM5, há»— trá»£ CPU Ryzen 7000/8000/9000 tÆ°Æ¡ng thĂ­ch, RAM DDR5, Wi-Fi vĂ  nhiá»u khe M.2."
         },
         {
             sku: "MB-MSI-PRO-B760M-A-WIFI",
@@ -214,7 +214,7 @@
             originalPrice: 4290000,
             salePrice: 3890000,
             stock: 8,
-            desc: "Mainboard micro-ATX chipset B760, socket LGA1700 và bộ nhớ DDR5. Tích hợp Wi-Fi, nhiều cổng kết nối; xác nhận CPU hỗ trợ trước khi lắp."
+            desc: "Mainboard micro-ATX chipset B760, socket LGA1700 vĂ  bá»™ nhá»› DDR5. TĂ­ch há»£p Wi-Fi, nhiá»u cá»•ng káº¿t ná»‘i; xĂ¡c nháº­n CPU há»— trá»£ trÆ°á»›c khi láº¯p."
         },
         {
             sku: "PSU-CORSAIR-RM750E-750W",
@@ -225,7 +225,7 @@
             originalPrice: 2990000,
             salePrice: 2690000,
             stock: 9,
-            desc: "Bộ nguồn Corsair RM750e công suất 750W, chứng nhận 80 Plus Gold và thiết kế modular. Chọn nguồn theo tổng công suất và đầu cấp điện của linh kiện."
+            desc: "Bá»™ nguá»“n Corsair RM750e cĂ´ng suáº¥t 750W, chá»©ng nháº­n 80 Plus Gold vĂ  thiáº¿t káº¿ modular. Chá»n nguá»“n theo tá»•ng cĂ´ng suáº¥t vĂ  Ä‘áº§u cáº¥p Ä‘iá»‡n cá»§a linh kiá»‡n."
         },
         {
             sku: "COOLER-DEEPCOOL-AK620",
@@ -236,7 +236,7 @@
             originalPrice: 1890000,
             salePrice: 1690000,
             stock: 12,
-            desc: "Tản nhiệt khí hai tháp DeepCool AK620 với hai quạt 120mm. Kiểm tra socket CPU và chiều cao tản nhiệt tối đa mà vỏ case hỗ trợ."
+            desc: "Táº£n nhiá»‡t khĂ­ hai thĂ¡p DeepCool AK620 vá»›i hai quáº¡t 120mm. Kiá»ƒm tra socket CPU vĂ  chiá»u cao táº£n nhiá»‡t tá»‘i Ä‘a mĂ  vá» case há»— trá»£."
         },
         {
             sku: "CASE-NZXT-H5-FLOW",
@@ -247,7 +247,7 @@
             originalPrice: 2490000,
             salePrice: 2290000,
             stock: 6,
-            desc: "Vỏ case NZXT H5 Flow tối ưu luồng khí, hỗ trợ mainboard ATX, micro-ATX và mini-ITX. Kiểm tra chiều dài GPU và radiator trước khi chọn linh kiện."
+            desc: "Vá» case NZXT H5 Flow tá»‘i Æ°u luá»“ng khĂ­, há»— trá»£ mainboard ATX, micro-ATX vĂ  mini-ITX. Kiá»ƒm tra chiá»u dĂ i GPU vĂ  radiator trÆ°á»›c khi chá»n linh kiá»‡n."
         },
         {
             sku: "CASE-LIANLI-LANCOOL-216",
@@ -258,7 +258,7 @@
             originalPrice: 2890000,
             salePrice: 2690000,
             stock: 4,
-            desc: "Vỏ case mid-tower Lian Li LANCOOL 216 có mặt lưới thông thoáng, quạt lớn lắp sẵn và không gian cho cấu hình hiệu năng cao."
+            desc: "Vá» case mid-tower Lian Li LANCOOL 216 cĂ³ máº·t lÆ°á»›i thĂ´ng thoĂ¡ng, quáº¡t lá»›n láº¯p sáºµn vĂ  khĂ´ng gian cho cáº¥u hĂ¬nh hiá»‡u nÄƒng cao."
         }
     ];
 
@@ -285,7 +285,7 @@
     ]);
     var newProductSkus = new Set(newProducts.map(function (product) { return product.sku; }));
     seededProducts.forEach(function (product, index) {
-        if (!product.img) product.img = "assets/images/products/" + product.sku + ".svg";
+        if (!product.img) product.img = "assets/images/products/" + product.sku + ".jpg";
         product.featured = featuredSkus.has(product.sku);
         product.isNew = newProductSkus.has(product.sku);
         product.displayOrder = (index + 1) * 10;
@@ -304,14 +304,14 @@
     function categoryLabel(category) {
         return ({
             cpu: "CPU", vga: "GPU", ram: "RAM", ssd: "SSD", mainboard: "MAINBOARD",
-            psu: "NGUỒN", cooler: "TẢN NHIỆT", case: "VỎ CASE", mouse: "CHUỘT",
-            keyboard: "BÀN PHÍM", headset: "TAI NGHE", monitor: "MÀN HÌNH"
-        })[category] || "LINH KIỆN";
+            psu: "NGUá»’N", cooler: "Táº¢N NHIá»†T", case: "Vá» CASE", mouse: "CHUá»˜T",
+            keyboard: "BĂ€N PHĂM", headset: "TAI NGHE", monitor: "MĂ€N HĂŒNH"
+        })[category] || "LINH KIá»†N";
     }
 
     function createPlaceholder(product) {
         var sku = String(product.sku || product.code || "PRODUCT").trim();
-        var name = String(product.name || "Sản phẩm");
+        var name = String(product.name || "Sáº£n pháº©m");
         var category = categoryLabel(String(product.category || product.cat || "other").toLowerCase());
         var color = ["#f27a1a", "#2563eb", "#0f9f78", "#8b5cf6", "#d44936"][
             Array.from(sku).reduce(function (total, character) { return total + character.charCodeAt(0); }, 0) % 5
@@ -319,12 +319,12 @@
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">' +
             '<rect width="720" height="480" rx="28" fill="#f2f5f9"/><rect x="22" y="22" width="676" height="436" rx="24" fill="#fff" stroke="#e0e6ef" stroke-width="3"/>' +
             '<rect x="48" y="44" width="8" height="24" rx="4" fill="' + color + '"/>' +
-            '<text x="70" y="62" fill="#35445d" font-family="Arial,sans-serif" font-size="17" font-weight="800">TECHPARTSVN · ' + escapeXml(category) + '</text>' +
+            '<text x="70" y="62" fill="#35445d" font-family="Arial,sans-serif" font-size="17" font-weight="800">TECHPARTSVN Â· ' + escapeXml(category) + '</text>' +
             '<rect x="260" y="112" width="200" height="142" rx="22" fill="#263247" stroke="' + color + '" stroke-width="9"/>' +
             '<path d="M296 150h128M296 180h128M296 210h84" stroke="#d7dee8" stroke-width="10" stroke-linecap="round"/>' +
             '<text x="360" y="302" text-anchor="middle" fill="' + color + '" font-family="Arial,sans-serif" font-size="14" font-weight="800">' + escapeXml(sku) + '</text>' +
             '<text x="360" y="352" text-anchor="middle" fill="#253149" font-family="Arial,sans-serif" font-size="20" font-weight="750">' + escapeXml(name.slice(0, 52)) + '</text>' +
-            '<text x="360" y="414" text-anchor="middle" fill="#8a94a5" font-family="Arial,sans-serif" font-size="12" font-weight="700">HÌNH MINH HỌA THEO DANH MỤC</text></svg>';
+            '<text x="360" y="414" text-anchor="middle" fill="#8a94a5" font-family="Arial,sans-serif" font-size="12" font-weight="700">HĂŒNH MINH Há»ŒA THEO DANH Má»¤C</text></svg>';
         return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
@@ -486,27 +486,27 @@
     }
 
     function save(products) {
-        if (!Array.isArray(products)) throw new TypeError("Danh sách sản phẩm không hợp lệ.");
+        if (!Array.isArray(products)) throw new TypeError("Danh sĂ¡ch sáº£n pháº©m khĂ´ng há»£p lá»‡.");
         var normalized = products.map(normalizeProduct);
         var skus = new Set();
         var images = new Set();
         var featuredCount = 0;
         normalized.forEach(function (product) {
             var sku = product.sku.toUpperCase();
-            if (!sku || skus.has(sku)) throw new Error("Mỗi sản phẩm phải có mã sản phẩm duy nhất.");
+            if (!sku || skus.has(sku)) throw new Error("Má»—i sáº£n pháº©m pháº£i cĂ³ mĂ£ sáº£n pháº©m duy nháº¥t.");
             skus.add(sku);
             if (product.featured && product.active !== false) featuredCount += 1;
             var image;
             try {
                 image = new URL(product.img, window.location && window.location.href ? window.location.href : "http://localhost/").href;
             } catch (error) {
-                throw new Error("Đường dẫn hình ảnh không hợp lệ cho " + product.sku + ".");
+                throw new Error("ÄÆ°á»ng dáº«n hĂ¬nh áº£nh khĂ´ng há»£p lá»‡ cho " + product.sku + ".");
             }
-            if (images.has(image)) throw new Error("Mỗi sản phẩm cần một hình ảnh riêng. Hình ảnh đang bị trùng.");
+            if (images.has(image)) throw new Error("Má»—i sáº£n pháº©m cáº§n má»™t hĂ¬nh áº£nh riĂªng. HĂ¬nh áº£nh Ä‘ang bá»‹ trĂ¹ng.");
             images.add(image);
         });
-        if (featuredCount > 6) throw new Error("Chỉ được chọn tối đa 6 sản phẩm nổi bật.");
-        if (!window.TechPartsAPI) throw new Error("Không kết nối được máy chủ sản phẩm. Hãy chạy npm start.");
+        if (featuredCount > 6) throw new Error("Chá»‰ Ä‘Æ°á»£c chá»n tá»‘i Ä‘a 6 sáº£n pháº©m ná»•i báº­t.");
+        if (!window.TechPartsAPI) throw new Error("KhĂ´ng káº¿t ná»‘i Ä‘Æ°á»£c mĂ¡y chá»§ sáº£n pháº©m. HĂ£y cháº¡y npm start.");
         return window.TechPartsAPI.request("/api/admin/products", {
             method: "PUT",
             body: { products: normalized }
@@ -529,14 +529,14 @@
             { id: "ram", label: "RAM" },
             { id: "ssd", label: "SSD" },
             { id: "mainboard", label: "Mainboard" },
-            { id: "psu", label: "Nguồn" },
-            { id: "cooler", label: "Tản nhiệt" },
-            { id: "case", label: "Vỏ case" },
-            { id: "mouse", label: "Chuột" },
-            { id: "keyboard", label: "Bàn phím" },
+            { id: "psu", label: "Nguá»“n" },
+            { id: "cooler", label: "Táº£n nhiá»‡t" },
+            { id: "case", label: "Vá» case" },
+            { id: "mouse", label: "Chuá»™t" },
+            { id: "keyboard", label: "BĂ n phĂ­m" },
             { id: "headset", label: "Tai nghe" },
-            { id: "monitor", label: "Màn hình" },
-            { id: "other", label: "Khác" }
+            { id: "monitor", label: "MĂ n hĂ¬nh" },
+            { id: "other", label: "KhĂ¡c" }
         ];
     }
 
@@ -587,3 +587,4 @@
         });
     }
 })();
+
