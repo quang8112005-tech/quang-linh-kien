@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thanh toán đơn hàng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .order-summary-box { border-left: 4px solid #ff6b00; background: #fffdfc; }
+        .checkout-product-row { min-width: 0; }
+        .checkout-product-image { width: 64px; height: 64px; flex: 0 0 64px; object-fit: contain; border-radius: 8px; background: #fff; }
+        .checkout-product-details { min-width: 0; }
+        .checkout-product-details > * { overflow-wrap: anywhere; }
+        .swal2-popup { border-radius: 16px; }
+        .swal2-title { color: #1e293b; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+    <div class="container mt-5" id="checkoutContent" hidden>
+        <h4 class="fw-bold mb-4">CHECKOUT - HOÀN TẤT ĐƠN HÀNG</h4>
+        <div class="row">
+            <div class="col-md-7">
+                <div class="bg-white p-4 rounded shadow-sm mb-4">
+                    <h5 class="fw-bold mb-3">🚚 THÔNG TIN GIAO HÀNG</h5>
+                    <label class="small text-muted">Họ tên người mua / nhận hàng</label>
+                    <input type="text" id="shipName" class="form-control mb-3" required>
+                    <label class="small text-muted">Số điện thoại</label>
+                    <input type="tel" id="shipPhone" class="form-control mb-3" placeholder="Nhập 10 chữ số...">
+                    <label class="small text-muted">Địa chỉ nhận hàng</label>
+                    <select id="savedAddressSelect" class="form-select mb-2" aria-label="Chọn địa chỉ đã lưu" hidden></select>
+                    <textarea id="shipAddress" class="form-control mb-3" rows="3"></textarea>
+                    <label class="small text-muted" for="shippingMethod">Phương thức giao hàng</label>
+                    <select id="shippingMethod" class="form-select mb-3">
+                        <option value="standard">Tiêu chuẩn · 30.000đ (mức tham khảo)</option>
+                        <option value="express">Nhanh · 50.000đ (mức tham khảo)</option>
+                        <option value="pickup">Nhận tại cửa hàng · 0đ (chưa xác nhận điểm nhận)</option>
+                    </select>
+                    <button id="saveAddressButton" type="button" class="btn btn-outline-secondary btn-sm mb-3">Lưu địa chỉ vào tài khoản</button>
+                    <h5 class="fw-bold mb-3">💳 PHƯƠNG THỨC THANH TOÁN</h5>
+                    <select id="paymentMethod" class="form-select">
+                        <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                        <option value="Banking">Chuyển khoản ngân hàng</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="bg-white p-4 rounded shadow-sm order-summary-box">
+                    <h5 class="fw-bold mb-3">✅ ĐƠN HÀNG CỦA BẠN</h5>
+                    <div id="orderSummary" class="mb-3"></div>
+                    <div id="checkoutInventoryNotice" class="alert alert-warning py-2" role="status" hidden></div>
+                    <div class="d-flex justify-content-between border-top pt-2">
+                        <span>Tạm tính:</span> <span id="subTotalShow">0đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Phí vận chuyển:</span> <span id="shippingFeeShow">0đ</span>
+                    </div>
+                    <div id="promoSummary" class="d-flex justify-content-between text-success" hidden>
+                        <span id="promoLabel">Mã giảm giá:</span> <span id="promoAmount">0đ</span>
+                    </div>
+                    <div id="savingsSummary" class="d-flex justify-content-between text-success" hidden>
+                        <span>Tổng tiền tiết kiệm:</span> <span id="checkoutSavings">0đ</span>
+                    </div>
+                    <h4 class="text-danger mt-3">Tổng cộng: <span id="finalTotal">0đ</span></h4>
+                    <button id="confirmOrderButton" class="btn btn-dark w-100 mt-3 py-2 fw-bold" onclick="confirmOrder()">ĐẶT HÀNG</button>
+                    <a id="backToCartButton" href="cart.html" class="btn btn-outline-secondary w-100 mt-2">Quay lại giỏ hàng</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api-client.js"></script>
+    <script src="js/cart-store.js"></script>
+    <script type="text/plain" id="legacy-local-checkout">
+        // Preserved for reference; js/checkout.js is the only active checkout flow.
+        const SHIPPING_FEES = { standard: 30000, express: 50000, pickup: 0 };
+        let user = JSON.parse(localStorage.getItem("currentUser"));
+        let accountCart = user && user.id ? window.StoreCart.read() : [];
+        let pendingCart = JSON.parse(localStorage.getItem("toCheckout") || "null");
+        let pendingUserId = localStorage.getItem("toCheckoutUserId");
+        let cart = Array.isArray(pendingCart) && user && pendingUserId === String(user.id)
+            ? pendingCart
+            : accountCart;
+        if (user && user.id && pendingUserId !== String(user.id)) {
+            localStorage.setItem("toCheckout", JSON.stringify(accountCart));
+            localStorage.setItem("toCheckoutUserId", String(user.id));
+        }
+        let promoDiscount = Number(localStorage.getItem("checkoutPromoDiscount")) || 0;
+        let promoCode = localStorage.getItem("checkoutPromoCode") || "";
+        let userKey = user ? (user.username || user.name || user.email || user.fullName) : "guest";
+        let addressKey = "addresses_" + userKey;
+
+        document.getElementById("shipName").value = user ? (user.name || user.fullName || user.username || "Khách") : "";
+        document.getElementById("shipPhone").value = localStorage.getItem("savedPhone_" + userKey) || localStorage.getItem("savedPhone") || "";
+        document.getElementById("shipAddress").value = localStorage.getItem("savedAddress_" + userKey) || localStorage.getItem("savedAddress") || "";
+        const savedAddresses = JSON.parse(localStorage.getItem(addressKey) || "[]");
+        const addressSelect = document.getElementById("savedAddressSelect");
+        if (savedAddresses.length) {
+            addressSelect.hidden = false;
+            addressSelect.innerHTML = '<option value="">Chọn địa chỉ đã lưu</option>' + savedAddresses.map((address, index) => `<option value="${index}">${String(address).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]))}</option>`).join("");
+            addressSelect.addEventListener("change", function () {
+                if (this.value !== "") document.getElementById("shipAddress").value = savedAddresses[Number(this.value)];
+            });
+        }
+
+        let subTotal = 0;
+        let summaryHTML = "";
+        let originalTotal = 0;
+        cart.forEach(item => {
+            let itemTotal = Number(item.price) * Number(item.quantity);
+            subTotal += itemTotal;
+            originalTotal += Math.max(Number(item.price), Number(item.originalPrice) || Number(item.price)) * Number(item.quantity);
+            let safeName = String(item.name || "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+            summaryHTML += `<div class="d-flex justify-content-between mb-1"><span>${safeName} (x${item.quantity})</span> <span>${itemTotal.toLocaleString()}đ</span></div>`;
+        });
+
+        document.getElementById("orderSummary").innerHTML = cart.length ? summaryHTML : '<p class="text-muted">Chưa có sản phẩm thanh toán.</p>';
+        document.getElementById("subTotalShow").innerText = subTotal.toLocaleString() + "đ";
+        let promoAmount = Math.round(subTotal * promoDiscount / 100);
+        let totalSavings = Math.max(0, originalTotal - subTotal) + promoAmount;
+        let shipping = subTotal > 0 ? SHIPPING_FEES[document.getElementById("shippingMethod").value] : 0;
+        document.getElementById("shippingFeeShow").innerText = shipping.toLocaleString() + "đ";
+        document.getElementById("confirmOrderButton").disabled = cart.length === 0;
+        if (totalSavings > 0) {
+            document.getElementById("savingsSummary").hidden = false;
+            document.getElementById("checkoutSavings").innerText = totalSavings.toLocaleString() + "đ";
+        }
+        if (promoAmount > 0) {
+            document.getElementById("promoSummary").hidden = false;
+            document.getElementById("promoAmount").innerText = "-" + promoAmount.toLocaleString() + "đ";
+            document.getElementById("promoLabel").textContent = "Mã giảm giá " + promoCode + ":";
+        }
+        function refreshTotal() {
+            let deliveryFee = subTotal > 0 ? SHIPPING_FEES[document.getElementById("shippingMethod").value] : 0;
+            document.getElementById("shippingFeeShow").innerText = deliveryFee.toLocaleString() + "đ";
+            document.getElementById("finalTotal").innerText = (subTotal + deliveryFee - promoAmount).toLocaleString() + "đ";
+        }
+        document.getElementById("shippingMethod").addEventListener("change", refreshTotal);
+        refreshTotal();
+
+        document.getElementById("saveAddressButton").addEventListener("click", function () {
+            if (!user) {
+                Swal.fire("Đăng nhập cần thiết", "Đăng nhập để lưu địa chỉ vào tài khoản.", "info");
+                return;
+            }
+            let address = document.getElementById("shipAddress").value.trim();
+            if (address.length < 5) {
+                Swal.fire("Thiếu địa chỉ", "Nhập địa chỉ hợp lệ trước khi lưu.", "warning");
+                return;
+            }
+            let addresses = JSON.parse(localStorage.getItem(addressKey) || "[]");
+            if (!addresses.includes(address)) addresses.push(address);
+            localStorage.setItem(addressKey, JSON.stringify(addresses));
+            location.reload();
+        });
+
+        function confirmOrder() {
+            if (!user || !user.id || user.role === "admin") {
+                window.location.href = "login.html?next=checkout.html&checkoutRequired=1";
+                return;
+            }
+            let addr = document.getElementById("shipAddress").value.trim();
+            let phone = document.getElementById("shipPhone").value.trim();
+            if (!cart.length) {
+                Swal.fire("Giỏ hàng trống", "Vui lòng quay lại giỏ hàng và chọn sản phẩm.", "warning");
+                return;
+            }
+            let recipient = document.getElementById("shipName").value.trim();
+            if (!recipient || !/^0\d{9}$/.test(phone) || addr.length < 5) {
+                Swal.fire("Lỗi", "Vui lòng nhập tên người nhận, đúng SĐT (10 số) và địa chỉ!", "error");
+                return;
+            }
+            localStorage.setItem("savedPhone", phone);
+            localStorage.setItem("savedAddress", addr);
+            localStorage.setItem("savedPhone_" + userKey, phone);
+            localStorage.setItem("savedAddress_" + userKey, addr);
+
+            let orderId = "DH" + Date.now();
+            let shippingMethod = document.getElementById("shippingMethod").value;
+            let shipping = subTotal > 0 ? SHIPPING_FEES[shippingMethod] : 0;
+            let total = subTotal + shipping - promoAmount;
+            let initialStatus = "Chờ xác nhận";
+            let date = new Date().toLocaleString("vi-VN");
+            let order = {
+                id: orderId,
+                date: date,
+                userKey: userKey,
+                customerName: recipient,
+                products: cart,
+                phone: phone,
+                address: addr,
+                paymentMethod: document.getElementById("paymentMethod").value,
+                buyerName: user ? (user.name || user.fullName || recipient) : recipient,
+                paymentStatus: document.getElementById("paymentMethod").value === "Banking" ? "Chờ thanh toán" : "Chờ xác nhận",
+                paymentHistory: [{ status: document.getElementById("paymentMethod").value === "Banking" ? "Chờ thanh toán" : "Chờ xác nhận", date: date, note: "Đơn hàng được tạo; chưa ghi nhận thanh toán" }],
+                shippingMethod: document.getElementById("shippingMethod").selectedOptions[0].textContent,
+                shippingFee: shipping,
+                total: total.toLocaleString() + "đ",
+                totalAmount: total,
+                savings: Math.max(0, originalTotal - subTotal) + promoAmount,
+                promoDiscount: promoDiscount,
+                promoCode: promoCode,
+                status: initialStatus,
+                statusHistory: [{ status: initialStatus, date: date, note: "Đơn hàng được ghi nhận trên trình duyệt; chờ cửa hàng xác nhận" }]
+            };
+
+            let orders = JSON.parse(localStorage.getItem("orders")) || [];
+            orders.push(order);
+            localStorage.setItem("orders", JSON.stringify(orders));
+            let orderKey = "orders_" + order.userKey;
+            let userOrders = JSON.parse(localStorage.getItem(orderKey)) || [];
+            userOrders.push(order);
+            localStorage.setItem(orderKey, JSON.stringify(userOrders));
+            let remainingCart = window.StoreCart.read();
+            cart.forEach(function (purchasedItem) {
+                let currentItem = remainingCart.find(function (item) { return item.name === purchasedItem.name; });
+                if (!currentItem) return;
+                currentItem.quantity = Number(currentItem.quantity || 1) - Number(purchasedItem.quantity || 1);
+                if (currentItem.quantity <= 0) remainingCart.splice(remainingCart.indexOf(currentItem), 1);
+            });
+            window.StoreCart.save(remainingCart);
+            localStorage.removeItem("toCheckout");
+            localStorage.removeItem("toCheckoutUserId");
+            localStorage.removeItem("checkoutPromoDiscount");
+            localStorage.removeItem("checkoutPromoCode");
+
+            document.getElementById("confirmOrderButton").disabled = true;
+            let confirmationUrl = "order-confirmation.html?orderId=" + encodeURIComponent(order.id);
+            let successMessage = "Mã đơn hàng: " + order.id + ". " + (order.paymentMethod === "Banking" ? "Vui lòng chuyển khoản và gửi yêu cầu xác nhận." : "Cửa hàng sẽ xác nhận đơn hàng.");
+            if (window.Swal) {
+                Swal.fire("Đặt hàng thành công", successMessage, "success").then(() => window.location.href = confirmationUrl);
+            } else {
+                alert("Đặt hàng thành công. " + successMessage);
+                window.location.href = confirmationUrl;
+            }
+    </script>
+<script src="js/checkout.js"></script>
+<script src="js/store-layout.js"></script>
+</body>
+</html>

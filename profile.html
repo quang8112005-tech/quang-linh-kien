@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin tài khoản - Tech Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f5f5f5; font-family: Arial, sans-serif; }
+        .profile-box { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 40px; }
+        .section-title { font-weight: bold; color: #ff6b00; border-bottom: 2px solid #ff6b00; padding-bottom: 8px; margin-bottom: 20px; }
+        .btn-save { background: #ff6b00; color: white; font-weight: bold; border: none; padding: 10px 25px; border-radius: 8px; transition: 0.2s; }
+        .btn-save:hover { background: #e65c00; }
+        
+        /* Modal Pop-up chính giữa màn hình */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; }
+        .modal-box { background: white; padding: 30px; border-radius: 15px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: fadeIn 0.2s ease-in-out; }
+        @keyframes fadeIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body hidden>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-warning" href="index.html">💻 TECH STORE</a>
+            <div class="d-flex gap-2">
+                <a href="index.html" class="btn btn-outline-light fw-bold">🏠 Trang chủ</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="profile-box">
+                    <div class="text-center mb-4">
+                        <div style="font-size: 60px;">👤</div>
+                        <h3 class="fw-bold m-0" id="welcomeName">Hồ sơ của bạn</h3>
+                        <p class="text-muted small">Thay đổi thông tin Email, Số điện thoại và Mật khẩu hệ thống</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 border-end">
+                            <h5 class="section-title">编 THAY ĐỔI THÔNG TIN</h5>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Họ và tên mới</label>
+                                <input type="text" id="profName" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Địa chỉ Email mới</label>
+                                <input type="email" id="profEmail" class="form-control">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-secondary">Số điện thoại mới</label>
+                                <input type="text" id="profPhone" class="form-control">
+                            </div>
+                            <button class="btn-save w-100" onclick="updateProfile()">💾 Lưu thông tin mới</button>
+                        </div>
+
+                        <div class="col-md-6 ps-md-4 mt-4 mt-md-0">
+                            <h5 class="section-title">🔑 ĐỔI MẬT KHẨU</h5>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Mật khẩu hiện tại</label>
+                                <input type="password" id="oldPass" class="form-control" placeholder="Nhập mật khẩu cũ">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Mật khẩu mới</label>
+                                <input type="password" id="newPass" class="form-control" placeholder="Tối thiểu 8 ký tự">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-secondary">Nhập lại mật khẩu mới</label>
+                                <input type="password" id="confirmNewPass" class="form-control" placeholder="Xác nhận lại mật khẩu">
+                            </div>
+                            <button class="btn btn-dark w-100 fw-bold py-2" style="border-radius: 8px;" onclick="changePassword()">🔄 Cập nhật mật khẩu</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row justify-content-center mt-4 mb-5">
+        <div class="col-md-8">
+            <section class="profile-box mt-0">
+                <h4 class="section-title">ĐỊA CHỈ GIAO HÀNG</h4>
+                <form id="addressForm" class="input-group mb-3">
+                    <input id="newAddress" class="form-control" placeholder="Nhập địa chỉ giao hàng" required>
+                    <button class="btn btn-primary" type="submit">Thêm địa chỉ</button>
+                </form>
+                <div id="addressList"></div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a href="orders.html" class="btn btn-outline-primary">Lịch sử mua hàng</a>
+                    <a href="track-order.html" class="btn btn-outline-primary">Tra cứu đơn</a>
+                    <a href="returns.html" class="btn btn-outline-primary">Đổi trả</a>
+                    <a href="products-all.html?favorites=1" class="btn btn-outline-primary">Danh sách yêu thích</a>
+                </div>
+                <h4 class="section-title mt-4">SẢN PHẨM YÊU THÍCH</h4>
+                <div id="favoriteList"></div>
+                <h4 class="section-title mt-4">ĐÁNH GIÁ CỦA TÔI</h4>
+                <div id="myReviews"></div>
+            </section>
+        </div>
+    </div>
+
+    <div id="alertModal" class="modal-overlay">
+        <div class="modal-box">
+            <div id="modalIcon" style="font-size: 50px; margin-bottom: 10px;"></div>
+            <h4 id="modalTitle" class="fw-bold mb-2"></h4>
+            <p id="modalMessage" class="text-secondary mb-4"></p>
+            <button onclick="closeModal()" id="modalBtn" class="btn w-100 fw-bold py-2" style="border-radius: 8px;">Đóng</button>
+        </div>
+    </div>
+
+    <script src="js/api-client.js"></script>
+    <script src="js/store-favorites.js"></script>
+    <script type="text/plain" id="legacy-local-profile-flow">
+        // Lấy phiên làm việc hiện tại và danh sách tất cả tài khoản hệ thống
+        let currentUser = JSON.parse(localStorage.getItem("currentUser")) || { name: "", email: "", phone: "" };
+        let userList = JSON.parse(localStorage.getItem("users") || "null") || JSON.parse(localStorage.getItem("user") || "[]");
+
+        // Đổ dữ liệu hiện tại của user lên các ô nhập liệu
+        document.getElementById("welcomeName").innerText = "Chào, " + (currentUser.name || currentUser.fullName || "bạn") + "!";
+        document.getElementById("profName").value = currentUser.name || currentUser.fullName || "";
+        document.getElementById("profEmail").value = currentUser.email || "";
+        document.getElementById("profPhone").value = currentUser.phone || "";
+
+        let modalCallback = null;
+        function normalizedUsers() {
+            return Array.isArray(userList) ? userList : (userList ? [userList] : []);
+        }
+        function matchingUserIndex(users) {
+            return users.findIndex(function (candidate) {
+                return (currentUser.email && candidate.email === currentUser.email) ||
+                    (currentUser.phone && candidate.phone === currentUser.phone);
+            });
+        }
+        function saveUserList(users, index) {
+            localStorage.setItem("users", JSON.stringify(users));
+            let legacy = JSON.parse(localStorage.getItem("user") || "null");
+            if (legacy) {
+                let oldList = Array.isArray(legacy) ? legacy : [legacy];
+                let oldIndex = oldList.findIndex(function (candidate) {
+                    return (currentUser.email && candidate.email === currentUser.email) ||
+                        (currentUser.phone && candidate.phone === currentUser.phone);
+                });
+                if (oldIndex !== -1) {
+                    oldList[oldIndex] = users[index];
+                    localStorage.setItem("user", JSON.stringify(Array.isArray(legacy) ? oldList : oldList[0]));
+                }
+            }
+        }
+
+        function profileIdentity() {
+            return currentUser.username || currentUser.name || currentUser.email || currentUser.fullName;
+        }
+        function renderAddresses() {
+            let addresses = JSON.parse(localStorage.getItem("addresses_" + profileIdentity()) || "[]");
+            document.getElementById("addressList").innerHTML = addresses.map(function (address, index) {
+                let safeAddress = String(address).replace(/[&<>"']/g, function (char) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+                });
+                return '<div class="d-flex justify-content-between align-items-center gap-2 border rounded p-2 mb-2"><span>' + safeAddress + '</span><button class="btn btn-outline-danger btn-sm" onclick="removeAddress(' + index + ')">Xóa</button></div>';
+            }).join("") || '<p class="text-secondary">Chưa lưu địa chỉ nào.</p>';
+        }
+        document.getElementById("addressForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            let address = document.getElementById("newAddress").value.trim();
+            if (address.length < 5) return;
+            let key = "addresses_" + profileIdentity();
+            let addresses = JSON.parse(localStorage.getItem(key) || "[]");
+            if (!addresses.includes(address)) addresses.push(address);
+            localStorage.setItem(key, JSON.stringify(addresses));
+            this.reset();
+            renderAddresses();
+        });
+        window.removeAddress = function (index) {
+            let key = "addresses_" + profileIdentity();
+            let addresses = JSON.parse(localStorage.getItem(key) || "[]");
+            addresses.splice(index, 1);
+            localStorage.setItem(key, JSON.stringify(addresses));
+            renderAddresses();
+        };
+        function renderMyReviews() {
+            let reviews = JSON.parse(localStorage.getItem("reviews") || "[]").filter(function (review) {
+                return review.userKey === profileIdentity();
+            });
+            document.getElementById("myReviews").innerHTML = reviews.map(function (review) {
+                let safeName = String(review.productName || "").replace(/[&<>"']/g, function (char) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+                });
+                let safeComment = String(review.comment || "").replace(/[&<>"']/g, function (char) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+                });
+                let safeReply = String(review.reply || "").replace(/[&<>"']/g, function (char) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+                });
+                return '<div class="border-bottom py-2"><strong>' + safeName + '</strong> <span class="text-warning">' + "★".repeat(Number(review.rating) || 0) + '</span><p class="mb-1">' + safeComment + '</p><small class="text-muted">' + (safeReply ? "Phản hồi: " + safeReply : "Chưa có phản hồi") + '</small></div>';
+            }).join("") || '<p class="text-secondary">Bạn chưa có đánh giá nào.</p>';
+        }
+        function renderFavorites() {
+            let container = document.getElementById("favoriteList");
+            let items = window.StoreFavorites.read();
+            container.innerHTML = "";
+            if (!items.length) {
+                container.textContent = "Chưa có sản phẩm yêu thích.";
+                return;
+            }
+            items.forEach(function (name) {
+                let row = document.createElement("div");
+                row.className = "d-flex justify-content-between align-items-center gap-2 border-bottom py-2";
+                let product = document.createElement("span");
+                product.textContent = name;
+                let remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "btn btn-outline-danger btn-sm";
+                remove.textContent = "Bỏ yêu thích";
+                remove.addEventListener("click", function () {
+                    window.StoreFavorites.toggle(name);
+                    renderFavorites();
+                });
+                row.append(product, remove);
+                container.appendChild(row);
+            });
+        }
+        function showModal(type, title, msg, callback = null) {
+            document.getElementById("modalIcon").innerText = type === "success" ? "✅" : "❌";
+            document.getElementById("modalTitle").innerText = title;
+            document.getElementById("modalMessage").innerText = msg;
+            document.getElementById("modalBtn").className = type === "success" ? "btn btn-success w-100 fw-bold py-2" : "btn btn-danger w-100 fw-bold py-2";
+            document.getElementById("alertModal").style.display = "flex";
+            modalCallback = callback;
+        }
+
+        function closeModal() {
+            document.getElementById("alertModal").style.display = "none";
+            if (modalCallback) modalCallback();
+        }
+
+        // Hàm cập nhật Email, SĐT, Họ tên vào Mảng danh sách gốc
+        function updateProfile() {
+            let newName = document.getElementById("profName").value.trim();
+            let newEmail = document.getElementById("profEmail").value.trim();
+            let newPhone = document.getElementById("profPhone").value.trim();
+
+            if (!newName || !newEmail || !newPhone) {
+                showModal("error", "Lỗi", "Vui lòng điền đầy đủ, không để trống thông tin cá nhân!");
+                return;
+            }
+
+            // Nếu dữ liệu cũ chạy dạng Single Object, ép về dạng Array danh sách để không lỗi cấu trúc
+            userList = normalizedUsers();
+            let index = matchingUserIndex(userList);
+            if (userList.some((candidate, candidateIndex) => candidateIndex !== index && candidate.email === newEmail)) {
+                showModal("error", "Email đã tồn tại", "Địa chỉ email này đã được tài khoản khác sử dụng.");
+                return;
+            }
+
+            // 2. Tiến hành cập nhật thông tin mới cho đối tượng hiện tại
+            currentUser.name = newName;
+            currentUser.fullName = newName;
+            currentUser.email = newEmail;
+            currentUser.phone = newPhone;
+
+            if (index === -1) {
+                userList.push(currentUser);
+                index = userList.length - 1;
+            }
+            userList[index] = currentUser;
+
+            // 3. Lưu ngược lại vào hệ thống localStorage
+            localStorage.setItem("currentUser", JSON.stringify(currentUser));
+            saveUserList(userList, index);
+
+            showModal("success", "Thành Công", "Thông tin tài khoản và Gmail của bạn đã được cập nhật!", function() {
+                window.location.reload();
+            });
+        }
+
+        // Hàm thay đổi mật khẩu
+        function changePassword() {
+            let oldPass = document.getElementById("oldPass").value.trim();
+            let newPass = document.getElementById("newPass").value.trim();
+            let confirmNewPass = document.getElementById("confirmNewPass").value.trim();
+
+            if (!oldPass || !newPass || !confirmNewPass) {
+                showModal("error", "Lỗi", "Vui lòng điền đầy đủ các ô mật khẩu!");
+                return;
+            }
+
+            if (oldPass !== currentUser.password) {
+                showModal("error", "Thất bại", "Mật khẩu hiện tại nhập vào không đúng!");
+                return;
+            }
+
+            if (newPass.length < 6) {
+                showModal("error", "Lỗi bảo mật", "Mật khẩu mới phải từ 6 ký tự trở lên!");
+                return;
+            }
+
+            if (newPass !== confirmNewPass) {
+                showModal("error", "Lỗi khớp lệnh", "Mật khẩu nhập lại không khớp!");
+                return;
+            }
+
+            userList = normalizedUsers();
+            let index = matchingUserIndex(userList);
+
+            currentUser.password = newPass;
+            if (index !== -1) {
+                userList[index] = currentUser;
+                saveUserList(userList, index);
+            }
+
+            localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+            showModal("success", "Thành công", "Mật khẩu hệ thống của bạn đã được đổi mới!", function() {
+                document.getElementById("oldPass").value = "";
+                document.getElementById("newPass").value = "";
+                document.getElementById("confirmNewPass").value = "";
+            });
+        }
+        renderAddresses();
+        renderFavorites();
+        renderMyReviews();
+    </script>
+<script src="js/profile.js"></script>
+<script src="js/store-layout.js"></script>
+</body>
+</html>

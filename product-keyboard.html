@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết - Bàn Phím Cơ ASUS ROG Strix</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body{ background:#f5f5f5; font-family:Arial,sans-serif; }
+        .product-box{ background:white; margin-top:50px; padding:30px; border-radius:15px; box-shadow:0 0 15px rgba(0,0,0,0.1); }
+        .product-img{ width:100%; border-radius:10px; }
+        .old-price{ text-decoration:line-through; color:gray; }
+        .new-price{ color:red; font-size:28px; font-weight:bold; }
+        .btn-buy{ background:#ff6b00; color:white; border:none; padding:12px 25px; border-radius:8px; font-weight:bold; }
+        .btn-buy:hover{ background:#e65c00; color:white; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; }
+        .modal-box { background: white; padding: 30px; border-radius: 15px; max-width: 450px; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); animation: fadeIn 0.2s ease-in-out; }
+        @keyframes fadeIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="product-box" data-sku="KB-ASUS-ROG-SCOPE">
+        <div class="row">
+            <div class="col-md-5">
+                <img src="assets/images/products/KB-ASUS-ROG-SCOPE.jpg" class="product-img" alt="ASUS ROG Strix Scope">
+            </div>
+            <div class="col-md-7">
+                <h2>Bàn Phím Cơ ASUS ROG Strix Scope</h2>
+                <p>Sử dụng Switch ROG độc quyền siêu nhạy, vỏ nhôm cao cấp chịu lực tốt cùng hệ thống đèn Aura Sync RGB rực rỡ.</p>
+                <div class="border rounded-3 p-3 mb-3 bg-light">
+                    <p class="mb-1"><strong>Mã sản phẩm:</strong> Chưa cập nhật</p>
+                    <p class="mb-1"><strong>Thương hiệu:</strong> ASUS ROG</p>
+                    <p class="mb-0"><strong>Tình trạng:</strong> Vui lòng liên hệ để kiểm tra tồn kho</p>
+                </div>
+                <div><span class="old-price">3.490.000đ</span> <span class="sale text-danger fw-bold ms-2">-37%</span></div>
+                <p class="new-price">2.190.000đ</p>
+                <p>✔ Bảo hành chính hãng 24 tháng</p>
+                <p>✔ Miễn phí giao hàng</p>
+                <div class="d-flex gap-2 mt-4">
+                    <button class="btn-buy" onclick="addToCart('Bàn Phím Cơ ASUS ROG Strix Scope', 2190000, 'assets/images/products/KB-ASUS-ROG-SCOPE.jpg')">🛒 Thêm vào giỏ hàng</button>
+                    <button class="btn btn-danger btn-lg fw-bold px-4" style="border-radius:8px;" onclick="buyNow('Bàn Phím Cơ ASUS ROG Strix Scope', 2190000, 'assets/images/products/KB-ASUS-ROG-SCOPE.jpg')">⚡ Mua ngay</button>
+                    <a href="index.html" class="btn btn-secondary btn-lg fw-bold px-4" style="border-radius:8px;">← Quay lại</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="cartModal" class="modal-overlay"><div class="modal-box"><div style="font-size: 55px; color: #28a745; margin-bottom: 10px;">🛒</div><h4 class="fw-bold mb-2">Đã thêm vào giỏ hàng!</h4><p class="text-secondary mb-4">Sản phẩm <strong id="modalProdName"></strong> đã được đưa vào giỏ.</p><div class="d-flex gap-2"><button onclick="closeModal()" class="btn btn-outline-secondary w-50 fw-bold">Tiếp tục mua</button><a href="cart.html" class="btn btn-success w-50 fw-bold">Xem giỏ hàng</a></div></div></div>
+<script>
+function closeModal() { document.getElementById("cartModal").style.display = "none"; }
+</script>
+<div class="container mt-4 mb-5">
+    <div class="bg-white p-4 rounded shadow-sm">
+        <h4 class="fw-bold">Đánh giá sản phẩm</h4>
+        <div id="starRating" class="mb-2 fs-3" style="cursor: pointer; color: #ccc;">
+            <span onclick="setRating(1)">★</span><span onclick="setRating(2)">★</span>
+            <span onclick="setRating(3)">★</span><span onclick="setRating(4)">★</span>
+            <span onclick="setRating(5)">★</span>
+        </div>
+        <textarea id="reviewText" class="form-control mb-2" rows="3"></textarea>
+        <button class="btn btn-primary" onclick="submitReview()">Gửi đánh giá</button>
+        <hr>
+        <div id="reviewList"></div>
+    </div>
+</div>
+
+<script>
+    let currentRating = 0;
+    function setRating(s) {
+        currentRating = s;
+        document.querySelectorAll("#starRating span").forEach((star, i) => {
+            star.style.color = i < s ? "#f1c40f" : "#ccc";
+        });
+    }
+
+    function loadReviews() {
+        // Lấy tên sản phẩm từ thẻ h4 đầu tiên trong file
+        let pName = document.querySelector("h4").innerText; 
+        let all = JSON.parse(localStorage.getItem("reviews")) || [];
+        let filtered = all.filter(r => r.productName === pName);
+        
+        let list = document.getElementById("reviewList");
+        list.innerHTML = filtered.map(r => `
+            <div class="mb-2 border-bottom">
+                <strong>${r.user}</strong> <span style="color:#f1c40f">${'★'.repeat(r.rating)}</span>
+                <p>${r.comment}</p>
+            </div>
+        `).join("");
+    }
+
+    function submitReview() {
+        let pName = document.querySelector("h4").innerText;
+        let user = JSON.parse(localStorage.getItem("currentUser"));
+        let text = document.getElementById("reviewText").value;
+        if(currentRating == 0 || !text) return alert("Vui lòng chọn sao và nhập đánh giá!");
+
+        let reviews = JSON.parse(localStorage.getItem("reviews")) || [];
+        reviews.push({
+            user: user ? user.name : "Khách",
+            productName: pName,
+            rating: currentRating,
+            comment: text,
+            date: new Date().toLocaleDateString()
+        });
+        localStorage.setItem("reviews", JSON.stringify(reviews));
+        document.getElementById("reviewText").value = "";
+        setRating(0);
+        loadReviews();
+    }
+    loadReviews();
+</script>
+<script src="js/api-client.js"></script>
+<script src="js/product-store.js"></script>
+<script src="js/cart-store.js"></script>
+<script src="js/product-reviews.js"></script>
+<script src="js/store-ui.js"></script>
+<script src="js/store-layout.js"></script>
+</body>
+</html>

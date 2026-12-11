@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý tư vấn khách hàng - TechPartsVN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { display: flex; min-height: 100vh; margin: 0; background: #f4f7f6; }
+        .admin-chat-main { flex: 1; min-width: 0; padding: 28px; }
+        .chat-workspace { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); min-height: 620px; overflow: hidden; background: #fff; border: 1px solid #e6eaf0; border-radius: 16px; }
+        .conversation-list { overflow-y: auto; border-right: 1px solid #e6eaf0; }
+        .conversation-row { display: block; width: 100%; padding: 15px; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #edf0f4; }
+        .conversation-row:hover, .conversation-row.active { background: #fff6ed; }
+        .conversation-row strong, .conversation-row small { display: block; }
+        .conversation-row small { overflow: hidden; color: #687386; text-overflow: ellipsis; white-space: nowrap; }
+        .conversation-thread { display: flex; min-width: 0; flex-direction: column; }
+        .thread-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid #e6eaf0; }
+        .thread-messages { flex: 1; min-height: 300px; max-height: 55vh; overflow-y: auto; padding: 18px; background: #f5f7fa; }
+        .thread-message { width: fit-content; max-width: 82%; margin: 9px 0; padding: 10px 13px; overflow-wrap: anywhere; background: #fff; border: 1px solid #e6eaf0; border-radius: 13px 13px 13px 4px; }
+        .thread-message.customer { margin-left: auto; color: #fff; background: #f27a1a; border: 0; border-radius: 13px 13px 4px 13px; }
+        .thread-message.system { color: #28415c; background: #e8f2fb; border-color: #c8dff2; }
+        .thread-message p { margin: 0; white-space: pre-wrap; }
+        .thread-message small { display: block; margin-top: 5px; opacity: .8; font-size: .72rem; }
+        .thread-reply { padding: 14px; border-top: 1px solid #e6eaf0; }
+        .admin-chat-toast { position: fixed; right: 24px; bottom: 24px; z-index: 1090; }
+        @media (max-width: 991.98px) {
+            .chat-workspace { grid-template-columns: minmax(0, 1fr); min-height: auto; }
+            .conversation-list { max-height: 220px; border-right: 0; border-bottom: 1px solid #e6eaf0; }
+            .thread-messages { min-height: 280px; max-height: 45vh; }
+            .thread-header { align-items: flex-start; flex-direction: column; }
+        }
+        @media (max-width: 767.98px) {
+            body { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <h4 class="text-white text-center py-3">TECH STORE · ADMIN</h4>
+        <hr>
+        <a href="admin.html">Dashboard</a>
+        <a href="admin-products.html">Sản phẩm</a>
+        <a href="admin-orders.html">Đơn hàng</a>
+        <a href="admin-messages.html" class="active">Tư vấn khách hàng</a>
+    </aside>
+    <main class="admin-chat-main">
+        <div id="adminGuard" class="alert alert-danger" hidden>Vui lòng đăng nhập quản trị viên. <a href="login.html">Đăng nhập</a></div>
+        <section id="adminChatContent" hidden>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div><h1 class="h3 fw-bold mb-1">Quản lý tư vấn khách hàng</h1><p class="text-secondary mb-0">Hội thoại khách hàng và phản hồi cửa hàng</p></div>
+                <span class="badge text-bg-warning" id="unreadCount">0 chưa đọc</span>
+            </div>
+            <div class="alert alert-warning small">
+                <strong>Đang ngoại tuyến:</strong> hội thoại chỉ nằm trong localStorage của trình duyệt này. Admin và khách phải dùng chung trình duyệt/thiết bị; chưa có đồng bộ hoặc thông báo giữa các thiết bị.
+            </div>
+            <div class="chat-workspace">
+                <nav class="conversation-list" id="conversationList" aria-label="Danh sách hội thoại"></nav>
+                <section class="conversation-thread" aria-label="Nội dung hội thoại">
+                    <header class="thread-header">
+                        <div><strong id="conversationTitle">Chọn hội thoại</strong><div id="conversationStatus" class="small text-secondary"></div></div>
+                        <div class="d-flex gap-2">
+                            <button id="closeConversation" class="btn btn-outline-secondary btn-sm" type="button" disabled>Đóng hội thoại</button>
+                            <button id="reopenConversation" class="btn btn-outline-primary btn-sm" type="button" hidden>Mở lại</button>
+                        </div>
+                    </header>
+                    <div class="thread-messages" id="threadMessages" role="log" aria-live="polite">
+                        <p class="text-secondary">Chọn khách hàng ở danh sách để xem tin nhắn.</p>
+                    </div>
+                    <form id="adminReplyForm" class="thread-reply">
+                        <div class="input-group">
+                            <input id="adminReply" class="form-control" maxlength="2000" placeholder="Nhập phản hồi..." disabled required>
+                            <button id="sendReply" class="btn btn-primary" type="submit" disabled>Gửi phản hồi</button>
+                        </div>
+                        <small class="text-secondary">Phản hồi được lưu cục bộ; khách chỉ nhận được khi cùng trình duyệt/nguồn và đang mở trang.</small>
+                    </form>
+                </section>
+            </div>
+        </section>
+        <div id="adminToast" class="admin-chat-toast alert alert-success shadow" role="status" hidden></div>
+    </main>
+    <script src="js/chat-store.js"></script>
+    <script>
+        (function () {
+            var admin = JSON.parse(localStorage.getItem("currentUser") || "null");
+            if (!admin || admin.role !== "admin") {
+                document.getElementById("adminGuard").hidden = false;
+                return;
+            }
+            document.getElementById("adminChatContent").hidden = false;
+
+            var selectedId = null;
+            var seenMessageIds = new Set();
+            var toastTimer = null;
+
+            function timeText(value) {
+                var date = new Date(value);
+                return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("vi-VN", {
+                    day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+                });
+            }
+
+            function latestText(conversation) {
+                var message = conversation.messages[conversation.messages.length - 1];
+                if (!message) return "Chưa có tin nhắn";
+                return (message.text || "") + (message.productSku ? " · Mã: " + message.productSku : "");
+            }
+
+            function showToast(message) {
+                var toast = document.getElementById("adminToast");
+                toast.textContent = message;
+                toast.hidden = false;
+                window.clearTimeout(toastTimer);
+                toastTimer = window.setTimeout(function () { toast.hidden = true; }, 5000);
+            }
+
+            function renderConversationList(conversations) {
+                var list = document.getElementById("conversationList");
+                list.replaceChildren();
+                var unread = 0;
+                conversations.forEach(function (conversation) {
+                    unread += Number(conversation.unreadCount || 0);
+                    var button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "conversation-row" + (conversation.id === selectedId ? " active" : "");
+                    button.addEventListener("click", function () {
+                        selectedId = conversation.id;
+                        renderAll();
+                    });
+                    var name = document.createElement("strong");
+                    name.textContent = conversation.customerName || "Khách hàng";
+                    var preview = document.createElement("small");
+                    preview.textContent = latestText(conversation);
+                    var meta = document.createElement("small");
+                    meta.textContent = timeText(conversation.updatedAt) + (conversation.closed ? " · Đã đóng" : "");
+                    button.append(name, preview, meta);
+                    if (Number(conversation.unreadCount || 0) > 0) {
+                        var badge = document.createElement("span");
+                        badge.className = "badge text-bg-danger mt-2";
+                        badge.textContent = Number(conversation.unreadCount) + " mới";
+                        button.appendChild(badge);
+                    }
+                    list.appendChild(button);
+                });
+                if (!conversations.length) {
+                    var empty = document.createElement("p");
+                    empty.className = "p-3 text-secondary";
+                    empty.textContent = "Chưa có cuộc trò chuyện nào trên thiết bị này.";
+                    list.appendChild(empty);
+                }
+                document.getElementById("unreadCount").textContent = unread + " chưa đọc";
+            }
+
+            function renderThread(conversation) {
+                var title = document.getElementById("conversationTitle");
+                var status = document.getElementById("conversationStatus");
+                var messages = document.getElementById("threadMessages");
+                var reply = document.getElementById("adminReply");
+                var sendButton = document.getElementById("sendReply");
+                var closeButton = document.getElementById("closeConversation");
+                var reopenButton = document.getElementById("reopenConversation");
+                messages.replaceChildren();
+                if (!conversation) {
+                    title.textContent = "Chọn hội thoại";
+                    status.textContent = "";
+                    var placeholder = document.createElement("p");
+                    placeholder.className = "text-secondary";
+                    placeholder.textContent = "Chọn khách hàng ở danh sách để xem tin nhắn.";
+                    messages.appendChild(placeholder);
+                    reply.disabled = true;
+                    sendButton.disabled = true;
+                    closeButton.disabled = true;
+                    reopenButton.hidden = true;
+                    return;
+                }
+
+                title.textContent = conversation.customerName || "Khách hàng";
+                status.textContent = (conversation.closed ? "Đã đóng" : "Đang mở") + " · cập nhật " + timeText(conversation.updatedAt);
+                conversation.messages.forEach(function (message) {
+                    var bubble = document.createElement("article");
+                    bubble.className = "thread-message " + message.sender;
+                    var body = document.createElement("p");
+                    body.textContent = message.text || "";
+                    bubble.appendChild(body);
+                    if (message.productSku) {
+                        var sku = document.createElement("p");
+                        sku.className = "small mt-1";
+                        sku.textContent = "Mã sản phẩm: " + message.productSku;
+                        bubble.appendChild(sku);
+                    }
+                    var meta = document.createElement("small");
+                    meta.textContent = timeText(message.createdAt) + " · " +
+                        (message.sender === "customer"
+                            ? (message.status === "read" ? "Đã đọc" : "Chưa đọc")
+                            : message.sender === "system"
+                            ? "Thông tin tự động · không phải phản hồi của nhân viên"
+                            : (message.status === "read" ? "Đã xem bởi khách" : "Đã lưu cục bộ"));
+                    bubble.appendChild(meta);
+                    messages.appendChild(bubble);
+                });
+                messages.scrollTop = messages.scrollHeight;
+                reply.disabled = conversation.closed;
+                sendButton.disabled = conversation.closed;
+                closeButton.disabled = conversation.closed;
+                reopenButton.hidden = !conversation.closed;
+            }
+
+            function renderAll() {
+                var conversations = window.TechPartsChat.listForAdmin();
+                if (selectedId && !conversations.some(function (item) { return item.id === selectedId; })) selectedId = null;
+                renderConversationList(conversations);
+                var conversation = conversations.find(function (item) { return item.id === selectedId; });
+                if (conversation) {
+                    conversation = window.TechPartsChat.markRead(conversation.id, "admin") || conversation;
+                    conversations = window.TechPartsChat.listForAdmin();
+                    renderConversationList(conversations);
+                    conversation = conversations.find(function (item) { return item.id === selectedId; });
+                }
+                renderThread(conversation || null);
+            }
+
+            function notifyNewMessages() {
+                window.TechPartsChat.listForAdmin().forEach(function (conversation) {
+                    conversation.messages.forEach(function (message) {
+                        if (message.sender === "customer" && !seenMessageIds.has(message.id)) {
+                            seenMessageIds.add(message.id);
+                            showToast("Tin nhắn mới từ " + (conversation.customerName || "khách hàng"));
+                        }
+                    });
+                });
+            }
+
+            window.TechPartsChat.listForAdmin().forEach(function (conversation) {
+                conversation.messages.forEach(function (message) { seenMessageIds.add(message.id); });
+            });
+
+            document.getElementById("adminReplyForm").addEventListener("submit", function (event) {
+                event.preventDefault();
+                var message = document.getElementById("adminReply").value.trim();
+                if (!selectedId || !message) return;
+                try {
+                    window.TechPartsChat.send(selectedId, "admin", message, "");
+                    document.getElementById("adminReply").value = "";
+                    renderAll();
+                } catch (error) {
+                    showToast(error.message || "Không thể lưu phản hồi.");
+                }
+            });
+
+            document.getElementById("closeConversation").addEventListener("click", function () {
+                if (!selectedId) return;
+                window.TechPartsChat.close(selectedId, true);
+                renderAll();
+            });
+            document.getElementById("reopenConversation").addEventListener("click", function () {
+                if (!selectedId) return;
+                window.TechPartsChat.close(selectedId, false);
+                renderAll();
+            });
+
+            window.addEventListener("storage", function (event) {
+                if (event.key === window.TechPartsChat.storageKey) {
+                    notifyNewMessages();
+                    renderAll();
+                }
+            });
+            window.addEventListener("techparts:chat-updated", renderAll);
+            renderAll();
+        })();
+    </script>
+</body>
+</html>

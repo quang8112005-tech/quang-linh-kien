@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên hệ & chính sách - TECH STORE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container py-4">
+    <section class="header-banner rounded-4">
+        <h1 class="fw-bold">CHĂM SÓC KHÁCH HÀNG</h1>
+        <p class="mb-0">Thông tin liên hệ và điều khoản tham khảo của TECH STORE.</p>
+    </section>
+    <div class="row g-4">
+        <section class="col-lg-5">
+            <div class="bg-white rounded-4 shadow-sm p-4 h-100">
+                <h2 class="h4 fw-bold">Thông tin cửa hàng</h2>
+                <p><strong>Email hỗ trợ:</strong> <a href="mailto:support@techstore.com">support@techstore.com</a></p>
+                <p><strong>Hotline:</strong> Chưa cấu hình số hỗ trợ thật.</p>
+                <p><strong>Địa chỉ:</strong> 123 Đường Cầu Giấy, Hà Nội (thông tin mẫu, vui lòng xác nhận trước khi sử dụng).</p>
+                <p class="text-secondary">Website hiện lưu dữ liệu trên trình duyệt; chưa kết nối hệ thống ticket, vận chuyển, thanh toán hoặc cơ sở dữ liệu tập trung.</p>
+                <a class="btn btn-primary" href="support.html">Gửi câu hỏi tư vấn</a>
+            </div>
+        </section>
+        <section class="col-lg-7">
+            <div class="bg-white rounded-4 shadow-sm p-4">
+                <h2 class="h4 fw-bold">Chính sách tham khảo</h2>
+                <div class="accordion" id="policyAccordion">
+                    <div class="accordion-item">
+                        <h3 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#warranty">Bảo hành</button></h3>
+                        <div id="warranty" class="accordion-collapse collapse show" data-bs-parent="#policyAccordion"><div class="accordion-body">Thời hạn bảo hành tùy theo sản phẩm và chính sách hãng. Giữ hóa đơn/đơn hàng và liên hệ cửa hàng để xác nhận điều kiện cụ thể trước khi gửi bảo hành.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#delivery">Giao hàng</button></h3>
+                        <div id="delivery" class="accordion-collapse collapse" data-bs-parent="#policyAccordion"><div class="accordion-body">Phí giao hàng đang là mức tham khảo do cửa hàng thiết lập. Website chưa tích hợp API hãng vận chuyển; trạng thái hiển thị do quản trị viên cập nhật, không phải dữ liệu tracking trực tiếp.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#returns">Đổi trả</button></h3>
+                        <div id="returns" class="accordion-collapse collapse" data-bs-parent="#policyAccordion"><div class="accordion-body">Gửi yêu cầu đổi trả kèm mô tả tình trạng sản phẩm. Yêu cầu chỉ được tiếp nhận/duyệt bởi quản trị viên; gửi yêu cầu không tự động xác nhận đổi trả hoặc hoàn tiền.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#privacy">Bảo mật</button></h3>
+                        <div id="privacy" class="accordion-collapse collapse" data-bs-parent="#policyAccordion"><div class="accordion-body">Dữ liệu tài khoản và đơn hàng được lưu trong localStorage của trình duyệt hiện tại. Đây không phải hệ thống lưu trữ an toàn hoặc đồng bộ nhiều thiết bị; không nhập thông tin thanh toán nhạy cảm.</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="bg-white rounded-4 shadow-sm p-4 mt-4">
+        <h2 class="h5 fw-bold">Liên kết hữu ích</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="track-order.html" class="btn btn-outline-primary">Tra cứu đơn hàng</a>
+            <a href="returns.html" class="btn btn-outline-primary">Gửi yêu cầu đổi trả</a>
+            <a href="support.html" class="btn btn-outline-primary">Tư vấn & FAQ</a>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/store-layout.js"></script>
+</body>
+</html>

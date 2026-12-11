@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { display: flex; min-height: 100vh; background: #f4f7f6; margin: 0; font-family: 'Segoe UI', sans-serif; }
+        .sidebar { width: 260px; background: #2c3e50; color: white; padding: 20px; flex-shrink: 0; }
+        .sidebar a { color: #bdc3c7; text-decoration: none; display: block; padding: 12px; border-radius: 5px; transition: 0.3s; }
+        .sidebar a:hover { background: #34495e; color: white; }
+        .main-content { flex: 1; padding: 30px; }
+        .card-stat { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); height: 100%; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body hidden>
+
+<div class="sidebar">
+    <h4 class="text-white text-center py-3">💻 ADMIN</h4>
+    <hr>
+    <a href="admin.html"><i class="fas fa-home"></i> Dashboard</a>
+    <small class="text-secondary px-3">CỬA HÀNG</small>
+    <a href="admin-products.html"><i class="fas fa-box"></i> Sản phẩm</a>
+    <a href="admin-categories.html"><i class="fas fa-list"></i> Danh mục</a>
+    <a href="admin-brands.html"><i class="fas fa-tags"></i> Thương hiệu</a>
+    <a href="admin-users.html"><i class="fas fa-users"></i> Khách hàng</a>
+    <a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Đơn hàng</a>
+    <a href="admin-messages.html"><i class="fas fa-comment-dots"></i> Tư vấn khách hàng</a>
+    <a href="admin-reviews.html"><i class="fas fa-star"></i> Đánh giá</a>
+    <a href="admin-returns.html"><i class="fas fa-undo"></i> Đổi trả</a>
+    <a href="admin-coupons.html"><i class="fas fa-ticket-alt"></i> Mã giảm giá</a>
+    <a href="admin-questions.html"><i class="fas fa-comments"></i> Câu hỏi tư vấn</a>
+    <a href="admin-settings.html"><i class="fas fa-university"></i> Cài đặt ngân hàng</a>
+    <a href="#" class="text-danger mt-4" onclick="confirmLogout()">
+        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+    </a>
+</div>
+
+<div class="main-content">
+    <h3 class="mb-4">Tổng quan Dashboard</h3>
+    
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card-stat"><h5>Tổng đơn hàng</h5><h2 id="orderCount" class="text-primary">0</h2></div></div>
+        <div class="col-md-4"><div class="card-stat"><h5>Đơn đã thanh toán</h5><h2 id="paidOrderCount" class="text-success">0</h2></div></div>
+        <div class="col-md-4"><div class="card-stat"><h5>Tổng doanh thu</h5><h2 id="totalRevenue" class="text-success">0đ</h2></div></div>
+        <div class="col-md-4"><div class="card-stat"><h5>Doanh thu hôm nay</h5><h2 id="todayRevenue" class="text-success">0đ</h2></div></div>
+        <div class="col-md-4"><div class="card-stat"><h5>Doanh thu tháng này</h5><h2 id="monthRevenue" class="text-success">0đ</h2></div></div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card-stat">
+                <h5>Doanh thu theo ngày (đơn đã thanh toán)</h5>
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card-stat">
+                <h5>Cơ cấu sản phẩm (%)</h5>
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+        <div class="col-12">
+        <div class="card-stat mt-4">
+            <h5>Sản phẩm có doanh số cao nhất (đơn đã thanh toán)</h5>
+            <div id="topProducts" class="text-secondary">Chưa có đơn hàng đã thanh toán.</div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/api-client.js"></script>
+<script src="js/product-store.js"></script>
+<script>
+    var dashboardAuthPromise = window.TechPartsAuth.getSession(true).then(function (user) {
+        if (!user || user.role !== "admin") {
+            window.location.replace("admin-login.html");
+            return false;
+        }
+        return true;
+    }).catch(function (error) {
+        console.error("Could not verify the administrator session:", error);
+        window.location.replace("admin-login.html");
+        return false;
+    });
+
+    function confirmLogout() {
+        Swal.fire({ title: 'Bạn có chắc muốn đăng xuất?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Đăng xuất' })
+        .then(async (res) => {
+            if (!res.isConfirmed) return;
+            try {
+                await window.TechPartsAuth.logout();
+                window.location.replace("login.html");
+            } catch (error) {
+                console.error("Could not sign out:", error);
+                window.alert("Không thể kết thúc phiên. Vui lòng thử lại.");
+            }
+        });
+    }
+
+    let orders = [];
+    let products = window.ProductStore.read();
+    
+    document.getElementById("orderCount").innerText = orders.length;
+    function orderAmount(order) {
+        return Number(order.totalAmount || String(order.total || "").replace(/\D/g, "") || 0);
+    }
+    function dayKey(date) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    }
+    let paidOrders = orders.filter(o => o.paymentStatus === "Đã thanh toán" && o.status !== "Đã hủy");
+    let total = paidOrders.reduce((sum, order) => sum + orderAmount(order), 0);
+    let today = new Date();
+    let todayAmount = paidOrders.reduce((sum, order) => {
+        let paidDate = new Date(order.paidAt || "");
+        return dayKey(paidDate) === dayKey(today) ? sum + orderAmount(order) : sum;
+    }, 0);
+    let monthAmount = paidOrders.reduce((sum, order) => {
+        let paidDate = new Date(order.paidAt || "");
+        return paidDate.getFullYear() === today.getFullYear() && paidDate.getMonth() === today.getMonth()
+            ? sum + orderAmount(order) : sum;
+    }, 0);
+    document.getElementById("totalRevenue").innerText = total.toLocaleString("vi-VN") + "đ";
+    document.getElementById("paidOrderCount").innerText = paidOrders.length;
+    document.getElementById("todayRevenue").innerText = todayAmount.toLocaleString("vi-VN") + "đ";
+    document.getElementById("monthRevenue").innerText = monthAmount.toLocaleString("vi-VN") + "đ";
+
+    // Chart is derived only from Admin-confirmed payments.
+    let dailyLabels = [];
+    let dailyValues = [];
+    for (let offset = 6; offset >= 0; offset -= 1) {
+        let day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+        let key = dayKey(day);
+        dailyLabels.push(day.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }));
+        dailyValues.push(paidOrders.reduce((sum, order) => {
+            let paidDate = new Date(order.paidAt || "");
+            return dayKey(paidDate) === key ? sum + orderAmount(order) : sum;
+        }, 0));
+    }
+    let revenueChart = new Chart(document.getElementById('revenueChart'), {
+        type: 'bar',
+        data: {
+            labels: dailyLabels,
+            datasets: [{ label: 'Doanh thu (VNĐ)', data: dailyValues, backgroundColor: '#3498db' }]
+        }
+    });
+
+    let soldProducts = new Map();
+    paidOrders.forEach(o => (o.products || []).forEach(p => {
+        soldProducts.set(p.name, (soldProducts.get(p.name) || 0) + Number(p.quantity || 1));
+    }));
+    let topProductList = Array.from(soldProducts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    document.getElementById("topProducts").innerHTML = topProductList.length
+        ? "<ol>" + topProductList.map(item => "<li>" + item[0].replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])) + " — " + item[1] + " sản phẩm</li>").join("") + "</ol>"
+        : "Chưa có đơn hàng đã giao.";
+
+    // 4. Vẽ Biểu đồ Tròn (Doughnut Chart) với %
+    const categories = products.reduce((acc, p) => {
+        let category = p.category || p.cat || "Chưa phân loại";
+        acc[category] = (acc[category] || 0) + 1;
+        return acc;
+    }, {});
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(categories),
+            datasets: [{
+                data: Object.values(categories),
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+            }]
+        },
+        options: {
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            let value = context.raw || 0;
+                            let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            let percentage = ((value / total) * 100).toFixed(1);
+                            return `${label}: ${value} sản phẩm (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    async function refreshOrderMetrics() {
+        if (!await dashboardAuthPromise) return;
+        try {
+            const result = await window.TechPartsAPI.request("/api/admin/orders");
+            orders = result.orders;
+            paidOrders = orders.filter(o => o.paymentStatus === "Đã thanh toán" && o.status !== "Đã hủy");
+            total = paidOrders.reduce((sum, order) => sum + orderAmount(order), 0);
+            todayAmount = paidOrders.reduce((sum, order) => {
+                let paidDate = new Date(order.paidAt || "");
+                return dayKey(paidDate) === dayKey(today) ? sum + orderAmount(order) : sum;
+            }, 0);
+            monthAmount = paidOrders.reduce((sum, order) => {
+                let paidDate = new Date(order.paidAt || "");
+                return paidDate.getFullYear() === today.getFullYear() && paidDate.getMonth() === today.getMonth()
+                    ? sum + orderAmount(order) : sum;
+            }, 0);
+            document.getElementById("orderCount").innerText = orders.length;
+            document.getElementById("totalRevenue").innerText = total.toLocaleString("vi-VN") + "đ";
+            document.getElementById("paidOrderCount").innerText = paidOrders.length;
+            document.getElementById("todayRevenue").innerText = todayAmount.toLocaleString("vi-VN") + "đ";
+            document.getElementById("monthRevenue").innerText = monthAmount.toLocaleString("vi-VN") + "đ";
+            for (let offset = 6; offset >= 0; offset -= 1) {
+                let day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+                let key = dayKey(day);
+                let index = 6 - offset;
+                dailyValues[index] = paidOrders.reduce((sum, order) => {
+                    let paidDate = new Date(order.paidAt || "");
+                    return dayKey(paidDate) === key ? sum + orderAmount(order) : sum;
+                }, 0);
+            }
+            revenueChart.data.datasets[0].data = dailyValues;
+            revenueChart.update();
+            soldProducts = new Map();
+            paidOrders.forEach(o => (o.products || []).forEach(p => {
+                soldProducts.set(p.name, (soldProducts.get(p.name) || 0) + Number(p.quantity || 1));
+            }));
+            topProductList = Array.from(soldProducts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const topProducts = document.getElementById("topProducts");
+            topProducts.replaceChildren();
+            if (!topProductList.length) {
+                topProducts.textContent = "Chưa có đơn hàng đã thanh toán.";
+                return;
+            }
+            const list = document.createElement("ol");
+            topProductList.forEach(item => {
+                const row = document.createElement("li");
+                row.textContent = item[0] + " — " + item[1] + " sản phẩm";
+                list.appendChild(row);
+            });
+            topProducts.appendChild(list);
+        } catch (error) {
+            console.error("Could not load administrator order metrics:", error);
+            document.getElementById("topProducts").textContent = "Không thể tải thống kê đơn hàng.";
+        }
+    }
+    refreshOrderMetrics();
+</script>
+<script src="js/admin-auth.js"></script>
+</body>
+</html>

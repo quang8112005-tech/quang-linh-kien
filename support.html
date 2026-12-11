@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tư vấn & hỗ trợ - TECH STORE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container py-4">
+    <section class="header-banner text-center rounded-4">
+        <h1 class="fw-bold">TƯ VẤN CHỌN LINH KIỆN & BUILD PC</h1>
+        <p class="mb-0">Thông tin tham khảo và kênh gửi câu hỏi đến cửa hàng.</p>
+    </section>
+
+    <div class="row g-4">
+        <section class="col-lg-7">
+            <div class="bg-white rounded-4 shadow-sm p-4 h-100">
+                <h2 class="h4 fw-bold">Tư vấn cấu hình theo ngân sách</h2>
+                <p class="text-secondary">Gợi ý phân bổ ngân sách ban đầu; cấu hình thực tế cần kiểm tra tương thích linh kiện.</p>
+                <label for="budget" class="form-label fw-semibold">Ngân sách dự kiến (VNĐ)</label>
+                <div class="input-group mb-3">
+                    <input id="budget" type="number" class="form-control" min="5000000" step="1000000" value="20000000">
+                    <button class="btn btn-primary" type="button" onclick="suggestBuild()">Xem gợi ý</button>
+                </div>
+                <div id="buildSuggestion" class="alert alert-light border" aria-live="polite"></div>
+                <h3 class="h5 fw-bold mt-4">Chọn linh kiện phù hợp</h3>
+                <div class="accordion" id="adviceFaq">
+                    <div class="accordion-item">
+                        <h4 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#cpuAdvice">CPU</button></h4>
+                        <div id="cpuAdvice" class="accordion-collapse collapse show" data-bs-parent="#adviceFaq"><div class="accordion-body">Chọn CPU theo nhu cầu chơi game, làm việc và nền tảng mainboard; kiểm tra socket, tản nhiệt và mức tiêu thụ điện.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h4 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#ramAdvice">RAM</button></h4>
+                        <div id="ramAdvice" class="accordion-collapse collapse" data-bs-parent="#adviceFaq"><div class="accordion-body">Dung lượng 16GB phù hợp nhu cầu phổ thông, 32GB trở lên hữu ích cho đa nhiệm/nội dung; kiểm tra DDR4/DDR5 được bo mạch hỗ trợ.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h4 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#ssdAdvice">SSD</button></h4>
+                        <div id="ssdAdvice" class="accordion-collapse collapse" data-bs-parent="#adviceFaq"><div class="accordion-body">Ưu tiên SSD NVMe tương thích khe M.2 của mainboard; chọn dung lượng theo thư viện game và dữ liệu.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h4 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#vgaAdvice">VGA</button></h4>
+                        <div id="vgaAdvice" class="accordion-collapse collapse" data-bs-parent="#adviceFaq"><div class="accordion-body">Chọn VGA theo độ phân giải/mức khung hình mục tiêu và kiểm tra kích thước card, nguồn điện, đầu cấp nguồn.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h4 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#monitorAdvice">Màn hình</button></h4>
+                        <div id="monitorAdvice" class="accordion-collapse collapse" data-bs-parent="#adviceFaq"><div class="accordion-body">Đối chiếu kích thước, độ phân giải, tần số quét và cổng kết nối với nhu cầu sử dụng cũng như khả năng của VGA.</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="col-lg-5">
+            <div class="bg-white rounded-4 shadow-sm p-4 mb-4">
+                <h2 class="h4 fw-bold">Gửi câu hỏi tư vấn</h2>
+                <p class="text-secondary">Câu hỏi được lưu để cửa hàng phản hồi sau; đây không phải chat trực tuyến.</p>
+                <form id="questionForm">
+                    <label class="form-label" for="questionName">Tên của bạn</label>
+                    <input class="form-control mb-3" id="questionName" required>
+                    <label class="form-label" for="questionContact">Email hoặc số điện thoại</label>
+                    <input class="form-control mb-3" id="questionContact" required>
+                    <label class="form-label" for="questionTopic">Chủ đề</label>
+                    <select class="form-select mb-3" id="questionTopic">
+                        <option>Chọn CPU / VGA</option><option>Chọn RAM / SSD</option><option>Chọn màn hình</option>
+                        <option>Tư vấn cấu hình theo ngân sách</option><option>Khác</option>
+                    </select>
+                    <label class="form-label" for="questionText">Nội dung</label>
+                    <textarea class="form-control mb-3" id="questionText" rows="4" required></textarea>
+                    <button class="btn btn-primary w-100" type="submit">Gửi câu hỏi</button>
+                </form>
+            </div>
+            <div class="bg-white rounded-4 shadow-sm p-4">
+                <h2 class="h5 fw-bold">Câu hỏi thường gặp</h2>
+                <details class="mb-2"><summary>Phí vận chuyển được tính thế nào?</summary><p class="mt-2 mb-0">Phí tham khảo hiện hiển thị tại bước thanh toán; mức phí thật cần được cửa hàng xác nhận.</p></details>
+                <details class="mb-2"><summary>Đơn hàng có theo dõi vận chuyển trực tiếp không?</summary><p class="mt-2 mb-0">Chưa tích hợp API hãng vận chuyển. Trang tra cứu chỉ hiển thị cập nhật do cửa hàng ghi nhận.</p></details>
+                <details><summary>Chuyển khoản đã được xác nhận tự động chưa?</summary><p class="mt-2 mb-0">Chưa. Đơn chuyển khoản cần được cửa hàng xác nhận; website không xử lý giao dịch ngân hàng.</p></details>
+            </div>
+        </section>
+    </div>
+    <section class="bg-white rounded-4 shadow-sm p-4 mt-4">
+        <h2 class="h5 fw-bold">Yêu cầu của tôi</h2>
+        <div id="myQuestions" class="text-secondary">Đăng nhập để xem câu hỏi đã gửi và phản hồi của cửa hàng.</div>
+    </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/support.js"></script>
+<script src="js/store-layout.js"></script>
+</body>
+</html>

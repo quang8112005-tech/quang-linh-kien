@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý sản phẩm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { display: flex; min-height: 100vh; background: #f4f7f6; margin: 0; font-family: 'Segoe UI', sans-serif; }
+        .sidebar { width: 260px; background: #2c3e50; color: white; padding: 20px; flex-shrink: 0; }
+        .sidebar a { color: #bdc3c7; text-decoration: none; display: block; padding: 12px; border-radius: 5px; transition: 0.3s; }
+        .sidebar a:hover { background: #34495e; color: white; }
+        .main-content { flex: 1; padding: 30px; }
+        .table thead { background: #343a40; color: white; }
+        .product-img { width: 50px; height: 50px; object-fit: contain; border-radius: 5px; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body hidden>
+
+    <div class="sidebar">
+        <h4 class="text-white text-center py-3">💻 ADMIN</h4>
+        <hr>
+        <a href="admin.html"><i class="fas fa-home"></i> Dashboard</a>
+        
+        <small class="text-secondary px-3">CỬA HÀNG</small>
+        <a href="admin-categories.html"><i class="fas fa-list"></i> Danh mục sản phẩm</a>
+        <a href="admin-users.html"><i class="fas fa-users"></i> Quản lý người dùng</a>
+        <a href="admin-products.html" style="background: #34495e; color: white;"><i class="fas fa-box"></i> Sản phẩm</a>
+        <a href="admin-brands.html"><i class="fas fa-tags"></i> Thương hiệu</a>
+        <a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Đơn hàng</a>
+        <a href="admin-messages.html"><i class="fas fa-comment-dots"></i> Tư vấn khách hàng</a>
+        <a href="admin-reviews.html"><i class="fas fa-star"></i> Đánh giá</a>
+        <a href="admin-returns.html"><i class="fas fa-undo"></i> Đổi trả</a>
+        <a href="admin-coupons.html"><i class="fas fa-ticket-alt"></i> Mã giảm giá</a>
+        <a href="admin-questions.html"><i class="fas fa-comments"></i> Câu hỏi tư vấn</a>
+        
+        <small class="text-secondary px-3 mt-3">BÀI VIẾT</small>
+        <a href="admin-posts.html"><i class="fas fa-pen"></i> Bài viết</a>
+        
+        <small class="text-secondary px-3 mt-3">CÀI ĐẶT</small>
+        <a href="admin-settings.html"><i class="fas fa-cog"></i> Cài đặt</a>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h3>Quản lý sản phẩm</h3>
+            <button class="btn btn-primary" id="addProductButton">+ Thêm sản phẩm</button>
+        </div>
+        <p id="productCount" class="text-secondary small"></p>
+        <div class="table-responsive">
+        <table class="table table-hover bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Mã</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá gốc / Giá KM</th>
+                    <th>Tồn kho</th>
+                    <th>Trang chủ / thứ tự</th>
+                    <th>Đánh giá / Lượt mua</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+        </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <form class="modal-content" id="productForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalTitle">Thêm sản phẩm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editingSku">
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label" for="productSku">Mã sản phẩm</label><input id="productSku" class="form-control" required maxlength="40" pattern="[A-Za-z0-9_\-]{3,40}"></div>
+                        <div class="col-md-8"><label class="form-label" for="productName">Tên sản phẩm</label><input id="productName" class="form-control" required maxlength="120"></div>
+                        <div class="col-md-6"><label class="form-label" for="productCategory">Danh mục</label><select id="productCategory" class="form-select" required></select></div>
+                        <div class="col-md-6"><label class="form-label" for="productBrand">Thương hiệu</label><input id="productBrand" class="form-control" required maxlength="80"></div>
+                        <div class="col-md-12"><label class="form-label" for="productImage">Đường dẫn hình ảnh</label><input id="productImage" type="text" class="form-control" required placeholder="assets/images/products/MÃ-SẢN-PHẨM.svg hoặc https://..."><div class="form-text">Mỗi sản phẩm cần ảnh riêng; có thể dùng tệp cục bộ trong assets/images/products.</div></div>
+                        <div class="col-md-4"><label class="form-label" for="originalPrice">Giá gốc (VNĐ)</label><input id="originalPrice" type="number" class="form-control" min="0" step="1000" required></div>
+                        <div class="col-md-4"><label class="form-label" for="salePrice">Giá khuyến mãi (VNĐ)</label><input id="salePrice" type="number" class="form-control" min="0" step="1000" required></div>
+                        <div class="col-md-4"><label class="form-label" for="productStock">Tồn kho</label><input id="productStock" type="number" class="form-control" min="0" step="1" required></div>
+                        <div class="col-md-4"><label class="form-label" for="productDisplayOrder">Thứ tự hiển thị</label><input id="productDisplayOrder" type="number" class="form-control" min="0" step="1" required></div>
+                        <div class="col-md-4"><label class="form-label" for="productRating">Đánh giá (0–5)</label><input id="productRating" type="number" class="form-control" min="0" max="5" step="0.1" required></div>
+                        <div class="col-md-4"><label class="form-label" for="reviewCount">Số lượt đánh giá</label><input id="reviewCount" type="number" class="form-control" min="0" step="1" required></div>
+                        <div class="col-md-4"><label class="form-label" for="soldCount">Lượt mua</label><input id="soldCount" type="number" class="form-control" min="0" step="1" required></div>
+                        <div class="col-12"><label class="form-label" for="productDescription">Mô tả ngắn</label><textarea id="productDescription" class="form-control" rows="3" required maxlength="2000"></textarea></div>
+                        <div class="col-12"><label class="form-label" for="productDetailOverview">Giới thiệu chi tiết</label><textarea id="productDetailOverview" class="form-control" rows="4" required maxlength="5000"></textarea></div>
+                        <div class="col-md-6"><label class="form-label" for="productDetailModel">Model</label><input id="productDetailModel" class="form-control" maxlength="160"></div>
+                        <div class="col-md-6"><label class="form-label" for="productDetailWarranty">Chính sách bảo hành</label><input id="productDetailWarranty" class="form-control" maxlength="500"></div>
+                        <div class="col-md-6"><label class="form-label" for="productDetailHighlights">Đặc điểm nổi bật (mỗi dòng một ý)</label><textarea id="productDetailHighlights" class="form-control" rows="4"></textarea></div>
+                        <div class="col-md-6"><label class="form-label" for="productDetailSpecifications">Thông số kỹ thuật (mỗi dòng: Tên: Giá trị)</label><textarea id="productDetailSpecifications" class="form-control" rows="4"></textarea></div>
+                        <div class="col-md-6"><label class="form-label" for="productDetailTechnology">Công nghệ và tính năng (mỗi dòng một ý)</label><textarea id="productDetailTechnology" class="form-control" rows="3"></textarea></div>
+                        <div class="col-md-6"><label class="form-label" for="productDetailAdvantages">Ưu điểm sản phẩm (mỗi dòng một ý)</label><textarea id="productDetailAdvantages" class="form-control" rows="3"></textarea></div>
+                        <div class="col-md-4"><label class="form-label" for="productDetailSuitableFor">Nhu cầu sử dụng phù hợp</label><textarea id="productDetailSuitableFor" class="form-control" rows="3"></textarea></div>
+                        <div class="col-md-4"><label class="form-label" for="productDetailTargetCustomers">Đối tượng phù hợp</label><textarea id="productDetailTargetCustomers" class="form-control" rows="3"></textarea></div>
+                        <div class="col-md-4"><div class="form-text mt-4">Thông tin chưa được xác nhận nên để “Đang cập nhật”. Các nội dung này được lưu cùng sản phẩm trên máy chủ.</div></div>
+                        <div class="col-12 d-flex flex-wrap gap-4">
+                            <div class="form-check"><input id="productFeatured" type="checkbox" class="form-check-input"><label class="form-check-label" for="productFeatured">Sản phẩm nổi bật trên trang chủ</label></div>
+                            <div class="form-check"><input id="productIsNew" type="checkbox" class="form-check-input"><label class="form-check-label" for="productIsNew">Hiển thị trong Sản phẩm mới</label></div>
+                            <small class="form-text">Trang chủ hiển thị tối đa 6 sản phẩm nổi bật và không lặp lại sản phẩm giữa các khu vực.</small>
+                        </div>
+                        <div class="col-12 form-check ms-2"><input id="productActive" type="checkbox" class="form-check-input" checked><label class="form-check-label" for="productActive">Hiển thị tại cửa hàng</label></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">Bạn có chắc chắn muốn xóa sản phẩm này?</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-danger" id="confirmDelete">Xóa ngay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/product-content.js"></script>
+    <script src="js/product-store.js"></script>
+    <script>
+        const productModal = new bootstrap.Modal(document.getElementById("productModal"));
+        const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
+        const productForm = document.getElementById("productForm");
+        let products = window.ProductStore.read();
+        let pendingDeleteSku = null;
+
+        function detailLines(value) {
+            return String(value || "").split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+        }
+
+        function formatSpecifications(specifications) {
+            return (Array.isArray(specifications) ? specifications : []).map(function (item) {
+                return (item.label || "Thông số") + ": " + (item.value || "Đang cập nhật");
+            }).join("\n");
+        }
+
+        window.ProductStore.categories().forEach(function (category) {
+            const option = document.createElement("option");
+            option.value = category.id;
+            option.textContent = category.label;
+            document.getElementById("productCategory").appendChild(option);
+        });
+
+        function renderProducts() {
+            products = window.ProductStore.read();
+            const tbody = document.getElementById("productTableBody");
+            tbody.replaceChildren();
+            products.forEach(function (product) {
+                const row = document.createElement("tr");
+                const imageCell = document.createElement("td");
+                const image = document.createElement("img");
+                image.className = "product-img";
+                image.src = product.img;
+                image.alt = product.name;
+                image.onerror = function () {
+                    this.onerror = null;
+                    this.src = window.ProductStore.placeholderFor(product);
+                };
+                imageCell.appendChild(image);
+
+                const values = [
+                    product.sku,
+                    product.name,
+                    (window.ProductStore.categories().find(function (entry) { return entry.id === product.category; }) || {}).label || product.category,
+                    Number(product.originalPrice).toLocaleString("vi-VN") + "đ / " + Number(product.salePrice).toLocaleString("vi-VN") + "đ",
+                    Number(product.stock) > 0 ? Number(product.stock) + " · Còn hàng" : "0 · Hết hàng",
+                    (product.featured ? "Nổi bật" : "Không nổi bật") + " · " +
+                        (product.isNew ? "Mới" : "Không mới") + " · Thứ tự " + Number(product.displayOrder || 0),
+                    (Number(product.rating) > 0 ? Number(product.rating).toFixed(1) : "Chưa có") + " · " +
+                        Number(product.reviewCount || 0) + " đánh giá · " + Number(product.soldCount || 0) + " lượt mua"
+                ];
+                row.appendChild(imageCell);
+                values.forEach(function (value) {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+                const actions = document.createElement("td");
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.className = "btn btn-warning btn-sm me-1";
+                edit.textContent = "Sửa";
+                edit.addEventListener("click", function () { editProduct(product.sku); });
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "btn btn-danger btn-sm";
+                remove.textContent = "Xóa";
+                remove.addEventListener("click", function () { prepareDelete(product.sku); });
+                actions.append(edit, remove);
+                row.appendChild(actions);
+                tbody.appendChild(row);
+            });
+            document.getElementById("productCount").textContent = "Tổng cộng " + products.length + " sản phẩm · dữ liệu được lưu trên máy chủ và đồng bộ với cửa hàng.";
+        }
+
+        function openProductForm(product) {
+            productForm.reset();
+            const details = product && product.productDetails
+                ? product.productDetails
+                : window.TechPartsProductContent.create(product || { category: "cpu" });
+            document.getElementById("editingSku").value = product ? product.sku : "";
+            document.getElementById("productModalTitle").textContent = product ? "Cập nhật sản phẩm" : "Thêm sản phẩm";
+            document.getElementById("productSku").disabled = Boolean(product);
+            document.getElementById("productSku").value = product ? product.sku : "";
+            document.getElementById("productName").value = product ? product.name : "";
+            document.getElementById("productCategory").value = product ? product.category : "cpu";
+            document.getElementById("productBrand").value = product ? product.brand : "";
+            document.getElementById("productImage").value = product ? product.img : "";
+            document.getElementById("originalPrice").value = product ? product.originalPrice : "";
+            document.getElementById("salePrice").value = product ? product.salePrice : "";
+            document.getElementById("productStock").value = product ? product.stock : "0";
+            document.getElementById("productDisplayOrder").value = product ? product.displayOrder : String((products.length + 1) * 10);
+            document.getElementById("productRating").value = product ? product.rating : "0";
+            document.getElementById("reviewCount").value = product ? product.reviewCount : "0";
+            document.getElementById("soldCount").value = product ? product.soldCount : "0";
+            document.getElementById("productDescription").value = product ? product.desc : "";
+            document.getElementById("productDetailOverview").value = details.overview || "Đang cập nhật";
+            document.getElementById("productDetailModel").value = details.model || "Đang cập nhật";
+            document.getElementById("productDetailWarranty").value = details.warranty || "Đang cập nhật";
+            document.getElementById("productDetailHighlights").value = (details.highlights || []).join("\n");
+            document.getElementById("productDetailSpecifications").value = formatSpecifications(details.specifications);
+            document.getElementById("productDetailTechnology").value = (details.technology || []).join("\n");
+            document.getElementById("productDetailAdvantages").value = (details.advantages || []).join("\n");
+            document.getElementById("productDetailSuitableFor").value = details.suitableFor || "Đang cập nhật";
+            document.getElementById("productDetailTargetCustomers").value = details.targetCustomers || "Đang cập nhật";
+            document.getElementById("productFeatured").checked = product ? product.featured === true : false;
+            document.getElementById("productIsNew").checked = product ? product.isNew === true : false;
+            document.getElementById("productActive").checked = product ? product.active !== false : true;
+            productModal.show();
+        }
+
+        function editProduct(sku) {
+            const product = products.find(function (item) { return item.sku === sku; });
+            if (product) openProductForm(product);
+        }
+
+        function prepareDelete(sku) {
+            pendingDeleteSku = sku;
+            deleteModal.show();
+        }
+
+        document.getElementById("addProductButton").addEventListener("click", function () {
+            openProductForm(null);
+        });
+
+        productForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            if (!productForm.reportValidity()) return;
+            const editingSku = document.getElementById("editingSku").value;
+            const sku = (editingSku || document.getElementById("productSku").value).trim().toUpperCase();
+            if (!/^[A-Z0-9_-]{3,40}$/.test(sku)) {
+                alert("Mã sản phẩm chỉ được dùng chữ, số, gạch ngang hoặc gạch dưới (3–40 ký tự).");
+                return;
+            }
+            if (!editingSku && products.some(function (item) { return item.sku.toUpperCase() === sku; })) {
+                alert("Mã sản phẩm đã tồn tại.");
+                return;
+            }
+            const imageValue = document.getElementById("productImage").value.trim();
+            const localImagePattern = /^\/?assets\/images\/products\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:svg|png|jpe?g|webp)$/i;
+            let imageUrl = imageValue;
+            if (!localImagePattern.test(imageValue)) {
+                try {
+                    const parsedImageUrl = new URL(imageValue);
+                    if (parsedImageUrl.protocol !== "https:" && parsedImageUrl.protocol !== "http:") {
+                        throw new Error("protocol");
+                    }
+                    imageUrl = parsedImageUrl.href;
+                } catch (error) {
+                    alert("Dùng đường dẫn assets/images/products hợp lệ hoặc URL HTTP/HTTPS.");
+                    return;
+                }
+            }
+            const imageKey = new URL(imageUrl, window.location.href).href;
+            if (products.some(function (item) {
+                return item.sku !== editingSku && new URL(item.img, window.location.href).href === imageKey;
+            })) {
+                alert("Hình ảnh này đang được dùng cho sản phẩm khác. Mỗi sản phẩm cần ảnh riêng.");
+                return;
+            }
+            const specificationLines = detailLines(document.getElementById("productDetailSpecifications").value);
+            const specifications = [];
+            for (const line of specificationLines) {
+                const separator = line.indexOf(":");
+                if (separator < 1 || !line.slice(separator + 1).trim()) {
+                    alert("Mỗi thông số cần theo dạng Tên: Giá trị.");
+                    return;
+                }
+                specifications.push({
+                    label: line.slice(0, separator).trim(),
+                    value: line.slice(separator + 1).trim()
+                });
+            }
+            const product = {
+                sku: sku,
+                id: sku,
+                name: document.getElementById("productName").value.trim(),
+                category: document.getElementById("productCategory").value,
+                brand: document.getElementById("productBrand").value.trim(),
+                img: imageUrl,
+                originalPrice: Number(document.getElementById("originalPrice").value),
+                salePrice: Number(document.getElementById("salePrice").value),
+                price: Number(document.getElementById("salePrice").value),
+                stock: Number(document.getElementById("productStock").value),
+                displayOrder: Number(document.getElementById("productDisplayOrder").value),
+                rating: Number(document.getElementById("productRating").value),
+                reviewCount: Number(document.getElementById("reviewCount").value),
+                soldCount: Number(document.getElementById("soldCount").value),
+                desc: document.getElementById("productDescription").value.trim(),
+                productDetails: {
+                    overview: document.getElementById("productDetailOverview").value.trim(),
+                    model: document.getElementById("productDetailModel").value.trim() || "Đang cập nhật",
+                    highlights: detailLines(document.getElementById("productDetailHighlights").value),
+                    specifications: specifications,
+                    technology: detailLines(document.getElementById("productDetailTechnology").value),
+                    advantages: detailLines(document.getElementById("productDetailAdvantages").value),
+                    suitableFor: document.getElementById("productDetailSuitableFor").value.trim() || "Đang cập nhật",
+                    targetCustomers: document.getElementById("productDetailTargetCustomers").value.trim() || "Đang cập nhật",
+                    warranty: document.getElementById("productDetailWarranty").value.trim() || "Đang cập nhật"
+                },
+                featured: document.getElementById("productFeatured").checked,
+                isNew: document.getElementById("productIsNew").checked,
+                active: document.getElementById("productActive").checked
+            };
+            if (product.originalPrice <= 0 || product.salePrice <= 0 || product.stock < 0 ||
+                product.displayOrder < 0 || product.rating < 0 || product.rating > 5 ||
+                product.reviewCount < 0 || product.soldCount < 0) {
+                alert("Vui lòng kiểm tra giá, tồn kho và các số liệu đánh giá/lượt mua.");
+                return;
+            }
+            if (product.salePrice > product.originalPrice) {
+                alert("Giá khuyến mãi phải nhỏ hơn hoặc bằng giá gốc.");
+                return;
+            }
+            if (editingSku) {
+                const index = products.findIndex(function (item) { return item.sku === editingSku; });
+                if (index < 0) return alert("Không tìm thấy sản phẩm cần cập nhật.");
+                products[index] = Object.assign({}, products[index], product);
+            } else {
+                products.push(product);
+            }
+            try {
+                products = await window.ProductStore.save(products);
+            } catch (error) {
+                alert(error.message || "Không thể lưu sản phẩm.");
+                return;
+            }
+            renderProducts();
+            productModal.hide();
+        });
+
+        document.getElementById("confirmDelete").addEventListener("click", async function () {
+            try {
+                products = await window.ProductStore.save(products.filter(function (product) {
+                    return product.sku !== pendingDeleteSku;
+                }));
+                renderProducts();
+                pendingDeleteSku = null;
+                deleteModal.hide();
+            } catch (error) {
+                alert(error.message || "Không thể xóa sản phẩm.");
+            }
+        });
+
+        window.addEventListener("storage", function (event) {
+            if (event.key === "products") renderProducts();
+        });
+        window.addEventListener("techparts:products-updated", renderProducts);
+        window.addEventListener("techparts:admin-authenticated", async function () {
+            try {
+                await window.ProductStore.ready;
+                const result = await window.TechPartsAPI.request("/api/admin/products");
+                if (!result.customized) {
+                    products = await window.ProductStore.save(window.ProductStore.legacySnapshot());
+                } else {
+                    products = window.ProductStore.replaceFromServer(result.products);
+                }
+                renderProducts();
+            } catch (error) {
+                console.error("Could not load the administrator product catalog:", error);
+                alert(error.message || "Không thể tải sản phẩm từ máy chủ.");
+            }
+        });
+    </script>
+<script src="js/admin-auth.js"></script>
+</body>
+</html>

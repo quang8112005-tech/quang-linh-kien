@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giỏ Hàng - Tech Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: #f8f9fa; }
+        .cart-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .product-img { width: 80px; height: 80px; object-fit: contain; border-radius: 8px; }
+        .summary-box { background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #eee; }
+        .swal2-popup { border-radius: 16px; }
+        .swal2-title { color: #1e293b; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container mt-5 cart-container" id="cartContent" hidden>
+    <h3 class="fw-bold mb-4">🛒 GIỎ HÀNG CỦA BẠN</h3>
+    <div id="cartNotice" class="alert" role="status" hidden></div>
+    <div class="row">
+        <div class="col-md-8" id="cartList"></div>
+        <div class="col-md-4">
+            <div class="summary-box shadow-sm">
+                <h5 class="fw-bold mb-3">Thông tin đơn hàng</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tạm tính:</span> <span id="subTotal">0đ</span>
+                </div>
+                <div id="priceBeforeDiscount" class="d-flex justify-content-between text-muted" hidden style="text-decoration:line-through; font-size: 0.9em;">
+                    <span>Giá gốc:</span> <span id="oldTotal">0đ</span>
+                </div>
+                <div id="savingsRow" class="d-flex justify-content-between text-success mb-2" hidden>
+                    <span>Tiết kiệm:</span> <span id="savingsTotal">0đ</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Phí ship:</span> <span id="shippingFee">30.000đ</span>
+                </div>
+                <div class="input-group mb-3">
+                    <input type="text" id="promoCode" class="form-control" placeholder="Mã (GIAM10)">
+                    <button class="btn btn-outline-primary" onclick="applyPromo()">Áp dụng</button>
+                </div>
+                <div class="d-flex justify-content-between fw-bold fs-4 text-danger mb-3">
+                    <span>Tổng cộng:</span> <span id="totalPrice">0đ</span>
+                </div>
+                <a href="index.html" class="btn btn-outline-secondary w-100 fw-bold mb-2">← Quay lại mua sắm</a>
+                <button onclick="checkoutSelected()" class="btn btn-warning w-100 fw-bold py-2 mb-2">Thanh toán sản phẩm đã chọn</button>
+                <button id="deleteAllButton" class="btn btn-outline-danger w-100 fw-bold" onclick="showDeleteAllModal()">Xóa tất cả</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/api-client.js"></script>
+<script src="js/product-store.js"></script>
+<script src="js/cart-store.js"></script>
+<script>
+    let promoDiscount = 0;
+    const FIXED_SHIPPING = 30000;
+
+    function escapeHTML(value) {
+        return String(value || "").replace(/[&<>"']/g, function (char) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+    }
+
+    function showCartMessage(title, message, icon) {
+        if (window.Swal) {
+            return window.Swal.fire({
+                title: title,
+                text: message,
+                icon: icon || "info",
+                confirmButtonText: "Đóng",
+                confirmButtonColor: "#ff6b00"
+            });
+        }
+        window.alert(message);
+        return Promise.resolve();
+    }
+
+    function loadCart() {
+        let cart = window.StoreCart.read();
+        let cartList = document.getElementById("cartList");
+        
+        if (cart.length === 0) {
+            cartList.innerHTML = `<div class="alert alert-info">Giỏ hàng trống. <a href="index.html">Mua sắm ngay!</a></div>`;
+            updateUI();
+            return;
+        }
+
+        cartList.innerHTML = "";
+        cart.forEach((item, index) => {
+            let catalogProduct = window.ProductStore.read().find(product => product.sku === item.sku || product.name === item.name);
+            let img = item.image || item.img || (catalogProduct && catalogProduct.img) || window.ProductStore.placeholderFor(item);
+            cartList.innerHTML += `
+                <div class="d-flex align-items-center mb-3 p-3 border rounded shadow-sm">
+                    <input type="checkbox" class="form-check-input me-3 item-checkbox" checked data-index="${index}" onchange="updateUI()">
+                    <img src="${escapeHTML(img)}" class="product-img me-3" alt="${escapeHTML(item.name)}">
+                    <div class="flex-grow-1">
+                        <h6>${escapeHTML(item.name)}</h6>
+                        ${Number(item.originalPrice) > Number(item.price) ? `<small class="old-price d-block">${Number(item.originalPrice).toLocaleString()}đ</small>` : ""}
+                        <small class="text-primary fw-bold">${Number(item.price).toLocaleString()}đ</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="updateQty(${index}, -1)">-</button>
+                        <span class="mx-3 fw-bold">${item.quantity}</span>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="updateQty(${index}, 1)">+</button>
+                        <button class="btn btn-sm btn-danger ms-3" onclick="removeItem(${index})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `;
+        });
+        updateUI();
+    }
+
+    function updateUI() {
+        let cart = window.StoreCart.read();
+        let checkboxes = document.querySelectorAll('.item-checkbox');
+        let subTotal = 0;
+        let originalTotal = 0;
+
+        checkboxes.forEach((cb, index) => {
+            if (cb.checked) {
+                let item = cart[index];
+                let quantity = Number(item.quantity) || 1;
+                let price = Number(item.price) || 0;
+                subTotal += price * quantity;
+                originalTotal += Math.max(price, Number(item.originalPrice) || price) * quantity;
+            }
+        });
+
+        let discount = (subTotal * promoDiscount) / 100;
+        let shipping = subTotal > 0 ? FIXED_SHIPPING : 0;
+        let total = subTotal > 0 ? (subTotal + shipping - discount) : 0;
+        let savings = originalTotal - subTotal + discount;
+
+        document.getElementById("subTotal").innerText = subTotal.toLocaleString() + "đ";
+        document.getElementById("shippingFee").innerText = shipping.toLocaleString() + "đ";
+        document.querySelector('button[onclick="checkoutSelected()"]').disabled = subTotal === 0;
+        
+        let priceBeforeDiv = document.getElementById("priceBeforeDiscount");
+        if (savings > 0 && subTotal > 0) {
+            priceBeforeDiv.hidden = false;
+            document.getElementById("oldTotal").innerText = (originalTotal + FIXED_SHIPPING).toLocaleString() + "đ";
+            document.getElementById("savingsRow").hidden = false;
+            document.getElementById("savingsTotal").innerText = savings.toLocaleString() + "đ";
+        } else {
+            priceBeforeDiv.hidden = true;
+            document.getElementById("savingsRow").hidden = true;
+        }
+        document.getElementById("totalPrice").innerText = total.toLocaleString() + "đ";
+        document.getElementById("deleteAllButton").disabled = cart.length === 0;
+    }
+
+    async function updateQty(index, change) {
+        let cart = window.StoreCart.read();
+        if (!cart[index]) return;
+        let stock = Number(cart[index].stock);
+        if (change > 0 && Number.isFinite(stock) && cart[index].quantity >= Math.min(stock, 99)) {
+            await showCartMessage("Không đủ hàng", "Số lượng đã đạt mức tồn kho hiện tại.", "warning");
+            return;
+        }
+        cart[index].quantity = Math.max(1, cart[index].quantity + change);
+        try {
+            await window.StoreCart.save(cart);
+            loadCart();
+        } catch (error) {
+            await showCartMessage("Không thể cập nhật giỏ hàng", error.message || "Vui lòng thử lại.", "error");
+        }
+    }
+
+    async function removeItem(index) {
+        let cart = window.StoreCart.read();
+        if (!cart[index]) return;
+        if (!window.Swal) {
+            await showCartMessage("Không thể xác nhận", "Hộp thoại xác nhận chưa tải được. Vui lòng tải lại trang.", "error");
+            return;
+        }
+        let result = await window.Swal.fire({
+            title: "Xóa sản phẩm?",
+            text: "Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng không?",
+            icon: "warning",
+            showCancelButton: true,
+            cancelButtonText: "Hủy",
+            confirmButtonText: "Xác nhận xóa",
+            confirmButtonColor: "#ff6b00",
+            cancelButtonColor: "#1e293b",
+            reverseButtons: true
+        });
+        if (result.isConfirmed) {
+            cart.splice(index, 1);
+            try {
+                await window.StoreCart.save(cart);
+                loadCart();
+            } catch (error) {
+                await showCartMessage("Không thể xóa sản phẩm", error.message || "Vui lòng thử lại.", "error");
+            }
+        }
+    }
+
+    async function showDeleteAllModal() {
+        if (!window.StoreCart.read().length) return;
+        if (!window.Swal) {
+            await showCartMessage("Không thể xác nhận", "Hộp thoại xác nhận chưa tải được. Vui lòng tải lại trang.", "error");
+            return;
+        }
+        let result = await window.Swal.fire({
+            title: "Xóa toàn bộ giỏ hàng?",
+            text: "Bạn có chắc chắn muốn xóa tất cả sản phẩm khỏi giỏ hàng không?",
+            icon: "warning",
+            showCancelButton: true,
+            cancelButtonText: "Hủy",
+            confirmButtonText: "Xác nhận xóa",
+            confirmButtonColor: "#ff6b00",
+            cancelButtonColor: "#1e293b",
+            reverseButtons: true
+        });
+        if (result.isConfirmed) {
+            try {
+                await window.StoreCart.save([]);
+                loadCart();
+                document.getElementById("cartNotice").className = "alert alert-success";
+                document.getElementById("cartNotice").textContent = "Đã xóa tất cả sản phẩm khỏi giỏ hàng";
+                document.getElementById("cartNotice").hidden = false;
+                await showCartMessage("Đã xóa", "Đã xóa tất cả sản phẩm khỏi giỏ hàng", "success");
+            } catch (error) {
+                await showCartMessage("Không thể xóa giỏ hàng", error.message || "Vui lòng thử lại.", "error");
+            }
+        }
+    }
+
+    function applyPromo() {
+        let code = document.getElementById("promoCode").value.toUpperCase();
+        promoDiscount = code === "GIAM10" ? 10 : 0;
+        sessionStorage.setItem("checkoutPromoCode", promoDiscount ? code : "");
+        sessionStorage.setItem("checkoutPromoDiscount", String(promoDiscount));
+        showCartMessage(
+            promoDiscount ? "Đã áp dụng mã" : "Mã không hợp lệ",
+            promoDiscount ? "Đã áp dụng mã giảm 10%." : "Mã không hợp lệ hoặc đã hết hiệu lực.",
+            promoDiscount ? "success" : "warning"
+        );
+        updateUI();
+    }
+
+    async function checkoutSelected() {
+        let user;
+        try {
+            user = await window.TechPartsAuth.getSession(true);
+        } catch (error) {
+            await showCartMessage("Không thể xác minh đăng nhập", error.message || "Vui lòng thử lại.", "error");
+            return;
+        }
+        if (!user || user.role !== "user") {
+            window.location.href = "login.html?next=checkout.html&checkoutRequired=1";
+            return;
+        }
+        let cart = window.StoreCart.read();
+        let checkboxes = document.querySelectorAll(".item-checkbox");
+        let toCheckout = [];
+        checkboxes.forEach((cb, index) => { if (cb.checked) toCheckout.push(cart[index]); });
+
+        if (toCheckout.length === 0) {
+            await showCartMessage("Chưa chọn sản phẩm", "Vui lòng chọn ít nhất một sản phẩm để thanh toán.", "warning");
+            return;
+        }
+        sessionStorage.setItem("toCheckout", JSON.stringify(toCheckout.map(item => ({ sku: item.sku, quantity: item.quantity }))));
+        window.location.href = "checkout.html";
+    }
+
+    async function initializeCart() {
+        sessionStorage.removeItem("pendingOrderIdempotencyKey");
+        document.getElementById("cartContent").hidden = true;
+        try {
+            const user = await window.TechPartsAuth.getSession(true);
+            if (!user) {
+                window.location.replace("login.html?next=cart.html&authRequired=1");
+                return;
+            }
+            if (user.role !== "user") {
+                window.location.replace("admin.html");
+                return;
+            }
+            await window.StoreCart.ready;
+            document.getElementById("cartContent").hidden = false;
+            loadCart();
+        } catch (error) {
+            console.error("Could not load the account cart:", error);
+            document.getElementById("cartContent").hidden = true;
+            document.getElementById("cartList").replaceChildren();
+            window.location.replace("login.html?next=cart.html&authRequired=1");
+        }
+    }
+
+    window.addEventListener("pageshow", initializeCart);
+    window.addEventListener("techparts:clear-private-view", function () {
+        document.getElementById("cartContent").hidden = true;
+        document.getElementById("cartList").replaceChildren();
+        window.location.replace("login.html?next=cart.html&authRequired=1");
+    });
+</script>
+<script src="js/store-layout.js"></script>
+</body>
+</html>

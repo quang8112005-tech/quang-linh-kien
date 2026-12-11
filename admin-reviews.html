@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý đánh giá - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { display: flex; min-height: 100vh; background: #f4f7f6; margin: 0; }
+        .sidebar { width: 260px; background: #2c3e50; color: white; padding: 20px; flex-shrink: 0; }
+        .sidebar a { color: #bdc3c7; text-decoration: none; display: block; padding: 12px; border-radius: 5px; }
+        .sidebar a:hover { background: #34495e; color: white; }
+        .main-content { flex: 1; min-width: 0; padding: 24px; }
+        @media (max-width: 700px) {
+            body { display: block; }
+            .sidebar { width: 100%; }
+            .main-content { padding: 16px; }
+        }
+    </style>
+</head>
+<body hidden>
+    <aside class="sidebar">
+        <h4 class="text-white text-center py-3">💻 ADMIN</h4>
+        <hr>
+        <a href="admin.html"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="admin-users.html"><i class="fas fa-users"></i> Khách hàng</a>
+        <a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Đơn hàng</a>
+        <a href="admin-messages.html"><i class="fas fa-comment-dots"></i> Tư vấn khách hàng</a>
+        <a href="admin-reviews.html" style="background: #34495e; color: white;"><i class="fas fa-star"></i> Đánh giá</a>
+    </aside>
+
+    <main class="main-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">Quản lý đánh giá sản phẩm</h1>
+                <p class="text-secondary mb-0">Chỉ đánh giá từ đơn hàng đã giao mới được công khai.</p>
+            </div>
+            <a href="admin.html" class="btn btn-secondary">Về Dashboard</a>
+        </div>
+        <div id="reviewAdminStatus" class="alert d-none" role="status"></div>
+        <div class="row g-2 bg-white p-3 rounded shadow-sm mb-3">
+            <div class="col-12 col-lg-4">
+                <label for="reviewSearch" class="form-label">Tìm kiếm</label>
+                <input id="reviewSearch" class="form-control" type="search" placeholder="Tên, email, nội dung, mã đơn...">
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label for="reviewProductFilter" class="form-label">Sản phẩm</label>
+                <select id="reviewProductFilter" class="form-select"><option value="">Tất cả sản phẩm</option></select>
+            </div>
+            <div class="col-6 col-sm-3 col-lg-2">
+                <label for="reviewRatingFilter" class="form-label">Số sao</label>
+                <select id="reviewRatingFilter" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="5">5 sao</option><option value="4">4 sao</option>
+                    <option value="3">3 sao</option><option value="2">2 sao</option><option value="1">1 sao</option>
+                </select>
+            </div>
+            <div class="col-6 col-sm-3 col-lg-3">
+                <label for="reviewDateFilter" class="form-label">Ngày đánh giá</label>
+                <input id="reviewDateFilter" class="form-control" type="date">
+            </div>
+        </div>
+        <div class="table-responsive bg-white rounded shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Khách hàng</th>
+                        <th>Sản phẩm</th>
+                        <th>Sao</th>
+                        <th>Nội dung</th>
+                        <th>Đơn hàng</th>
+                        <th>Ngày</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="reviewTableBody">
+                    <tr><td colspan="8" class="text-center text-secondary py-4">Đang tải...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-reviews.js"></script>
+</body>
+</html>

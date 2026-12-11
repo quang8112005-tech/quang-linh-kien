@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đổi trả & hoàn hàng - TECH STORE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container py-4">
+    <section class="header-banner rounded-4">
+        <h1 class="fw-bold">YÊU CẦU ĐỔI TRẢ</h1>
+        <p class="mb-0">Gửi yêu cầu để cửa hàng xem xét. Chưa có xử lý tự động hoặc hoàn tiền tự động.</p>
+    </section>
+    <div class="row g-4">
+        <section class="col-lg-5">
+            <div class="bg-white rounded-4 shadow-sm p-4">
+                <h2 class="h4 fw-bold">Tạo yêu cầu</h2>
+                <div id="loginNotice" class="alert alert-info" hidden>Vui lòng <a href="login.html">đăng nhập</a> để gửi yêu cầu đổi trả.</div>
+                <form id="returnForm">
+                    <label class="form-label" for="returnOrder">Đơn hàng đã giao</label>
+                    <select class="form-select mb-3" id="returnOrder" required></select>
+                    <label class="form-label" for="returnReason">Lý do</label>
+                    <select class="form-select mb-3" id="returnReason" required>
+                        <option value="">Chọn lý do</option>
+                        <option>Sản phẩm lỗi</option><option>Giao sai sản phẩm</option><option>Thiếu phụ kiện</option><option>Đổi nhu cầu</option><option>Lý do khác</option>
+                    </select>
+                    <label class="form-label" for="returnCondition">Mô tả tình trạng sản phẩm</label>
+                    <textarea class="form-control mb-3" id="returnCondition" rows="4" required></textarea>
+                    <button class="btn btn-primary w-100" type="submit">Gửi để quản trị viên xem xét</button>
+                </form>
+            </div>
+        </section>
+        <section class="col-lg-7">
+            <div class="bg-white rounded-4 shadow-sm p-4">
+                <h2 class="h4 fw-bold">Lịch sử yêu cầu</h2>
+                <div id="returnHistory" class="text-secondary"></div>
+            </div>
+            <div class="alert alert-warning mt-3 mb-0">Chỉ quản trị viên mới có thể tiếp nhận, duyệt hoặc từ chối yêu cầu. Mọi thay đổi trạng thái được ghi vào lịch sử.</div>
+        </section>
+    </div>
+</main>
+<script src="js/api-client.js"></script>
+<script src="js/returns.js"></script>
+<script src="js/store-layout.js"></script>
+</body>
+</html>

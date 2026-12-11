@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tin Tức Công Nghệ - Tech Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f5f5f5; font-family: Arial, sans-serif; }
+        .blog-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: none; transition: 0.2s; }
+        .blog-card:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .blog-img { width: 100%; height: 200px; object-fit: cover; }
+        .blog-title { font-weight: bold; color: #333; text-decoration: none; }
+        .blog-title:hover { color: #ff6b00; }
+        .section-title { font-weight: bold; border-bottom: 3px solid #ff6b00; padding-bottom: 5px; display: inline-block; margin-bottom: 30px; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-warning" href="index.html">💻 TECH STORE</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link fw-bold text-white" href="index.html">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link text-white fw-bold" href="products-all.html">Sản phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link active fw-bold text-warning" href="blogs.html">Bài viết</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="cart.html" class="btn btn-warning btn-sm fw-bold" hidden>🛒 Giỏ hàng</a>
+                    <div id="authSection"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h3 class="section-title text-uppercase">📰 BÀI VIẾT & TIN TỨC CÔNG NGHỆ</h3>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="blog-card">
+                    <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=800" class="blog-img">
+                    <div class="p-3">
+                        <span class="badge bg-danger mb-2">Tư vấn cấu hình</span>
+                        <h5><a href="#" class="blog-title">Hướng dẫn build PC Gaming chiến mượt game năm 2026</a></h5>
+                        <p class="text-secondary small">Chia sẻ các cấu hình máy tính tối ưu nhất trong tầm giá từ 15 đến 30 triệu đồng...</p>
+                        <hr>
+                        <span class="text-muted small">📅 14/06/2026 • ✍ Admin</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="blog-card">
+                    <img src="https://images.unsplash.com/photo-1591799265444-d66432b91588?q=80&w=800" class="blog-img">
+                    <div class="p-3">
+                        <span class="badge bg-primary mb-2">Đánh giá linh kiện</span>
+                        <h5><a href="#" class="blog-title">Đánh giá hiệu năng chi tiết dòng CPU Intel thế hệ mới</a></h5>
+                        <p class="text-secondary small">Liệu i5 thế hệ mới có thực sự đáng tiền và tiết kiệm điện như lời đồn? Cùng tìm hiểu...</p>
+                        <hr>
+                        <span class="text-muted small">📅 12/06/2026 • ✍ Kỹ thuật viên</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="blog-card">
+                    <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?q=80&w=800" class="blog-img">
+                    <div class="p-3">
+                        <span class="badge bg-success mb-2">Mẹo máy tính</span>
+                        <h5><a href="#" class="blog-title">Cách vệ sinh bàn phím cơ sạch sẽ đón Tết cực đơn giản</a></h5>
+                        <p class="text-secondary small">Tự tháo keycap, vệ sinh switch tại nhà đúng cách mà không sợ hư hỏng mạch linh kiện...</p>
+                        <hr>
+                        <span class="text-muted small">📅 10/06/2026 • ✍ Biên tập viên</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-3 mt-5"><p class="m-0 small">© 2026 Tech Store - Phân phối linh kiện PC chính hãng.</p></footer>
+
+<script src="js/store-layout.js"></script>
+</body>
+</html>
